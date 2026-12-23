@@ -1,0 +1,6 @@
+{
+  "name": "Planora Studio",
+  "description": "All-in-one bilingual digital planner generator. Design, customize, preview, and download printable & editable planners in PDF and Microsoft Word (.docx).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

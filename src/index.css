@@ -1,0 +1,286 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --canvas: #F6F5F0;
+    --surface: #FFFFFF;
+    --surface-subtle: #EEECE4;
+    --ink: #141413;
+    --ink-muted: #5C5B57;
+    --border-hairline: #DEDBD2;
+    --border-editorial: #1C1C1A;
+    --accent-indigo: #5B5FEF;
+    --accent-coral: #FF6B57;
+    --accent-mint: #10B981;
+    --accent-butter: #FACC15;
+    --brutal-shadow: #141413;
+  }
+
+  .dark {
+    --canvas: #0E0E0D;
+    --surface: #181816;
+    --surface-subtle: #22221F;
+    --ink: #F4F3EF;
+    --ink-muted: #A6A59E;
+    --border-hairline: #2E2E2B;
+    --border-editorial: #3F3F3A;
+    --accent-indigo: #7377FF;
+    --accent-coral: #FF7E6B;
+    --accent-mint: #34D399;
+    --accent-butter: #FDE047;
+    --brutal-shadow: #000000;
+  }
+
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-mono-nums {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial Bento SaaS Cards */
+.bento-card {
+  border: 1.5px solid #262623;
+  box-shadow: 0 3px 0 rgba(20, 20, 19, 0.14);
+  transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms ease;
+}
+
+.dark .bento-card {
+  border: 1.5px solid #353531;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.65);
+}
+
+.bento-card-interactive:hover {
+  transform: translate(-1px, -2px);
+  box-shadow: 3px 5px 0 rgba(20, 20, 19, 0.88);
+}
+
+.dark .bento-card-interactive:hover {
+  box-shadow: 3px 5px 0 rgba(91, 95, 239, 0.45);
+  border-color: #7377FF;
+}
+
+.bento-card-interactive:active {
+  transform: translate(1px, 2px);
+  box-shadow: 1px 1px 0 rgba(20, 20, 19, 0.9);
+}
+
+/* Soft Neo-Brutalism Tactile Buttons */
+.btn-tactile-primary {
+  background-color: #5B5FEF;
+  color: #FFFFFF;
+  border: 1.5px solid #141413;
+  box-shadow: 0 3.5px 0 #141413;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms ease;
+}
+
+.dark .btn-tactile-primary {
+  border-color: #050505;
+  box-shadow: 0 3.5px 0 #000000;
+}
+
+.btn-tactile-primary:hover:not(:disabled) {
+  background-color: #4D51E3;
+  transform: translateY(-1px);
+  box-shadow: 0 4.5px 0 #141413;
+}
+
+.dark .btn-tactile-primary:hover:not(:disabled) {
+  box-shadow: 0 4.5px 0 #000000;
+}
+
+.btn-tactile-primary:active:not(:disabled) {
+  transform: translateY(2.5px);
+  box-shadow: 0 1px 0 #141413;
+}
+
+.dark .btn-tactile-primary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #000000;
+}
+
+.btn-tactile-ink {
+  background-color: #141413;
+  color: #F8F7F4;
+  border: 1.5px solid #141413;
+  box-shadow: 0 3px 0 rgba(91, 95, 239, 0.9);
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 120ms ease;
+}
+
+.dark .btn-tactile-ink {
+  background-color: #F4F3EF;
+  color: #141413;
+  border-color: #F4F3EF;
+  box-shadow: 0 3px 0 #5B5FEF;
+}
+
+.btn-tactile-ink:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 rgba(91, 95, 239, 1);
+}
+
+.btn-tactile-ink:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(91, 95, 239, 1);
+}
+
+.btn-tactile-secondary {
+  background-color: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid #1C1C1A;
+  box-shadow: 0 2.5px 0 #1C1C1A;
+  transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 120ms ease;
+}
+
+.dark .btn-tactile-secondary {
+  border-color: #464641;
+  box-shadow: 0 2.5px 0 #000000;
+}
+
+.btn-tactile-secondary:hover:not(:disabled) {
+  background-color: var(--surface-subtle);
+  transform: translateY(-1px);
+  box-shadow: 0 3.5px 0 #1C1C1A;
+}
+
+.dark .btn-tactile-secondary:hover:not(:disabled) {
+  box-shadow: 0 3.5px 0 #000000;
+}
+
+.btn-tactile-secondary:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0.5px 0 #1C1C1A;
+}
+
+.dark .btn-tactile-secondary:active:not(:disabled) {
+  box-shadow: 0 0.5px 0 #000000;
+}
+
+/* Tactile chip / small button */
+.btn-tactile-sm {
+  border: 1.5px solid #262623;
+  box-shadow: 0 2px 0 #262623;
+  transition: transform 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 110ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 110ms ease;
+}
+
+.dark .btn-tactile-sm {
+  border-color: #454540;
+  box-shadow: 0 2px 0 #000000;
+}
+
+.btn-tactile-sm:hover:not(:disabled) {
+  transform: translateY(-0.5px);
+  box-shadow: 0 2.5px 0 #262623;
+}
+
+.dark .btn-tactile-sm:hover:not(:disabled) {
+  box-shadow: 0 2.5px 0 #000000;
+}
+
+.btn-tactile-sm:active:not(:disabled) {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #262623;
+}
+
+/* Tactile studio shadows */
+.shadow-studio {
+  box-shadow: 0 4px 0 rgba(20, 20, 19, 0.14), 0 14px 32px -10px rgba(20, 20, 19, 0.14);
+}
+
+.dark .shadow-studio {
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.6), 0 16px 36px -10px rgba(0, 0, 0, 0.7);
+}
+
+.shadow-brutal-sm {
+  box-shadow: 3px 3px 0 #141413;
+}
+
+.dark .shadow-brutal-sm {
+  box-shadow: 3px 3px 0 #000000;
+}
+
+.shadow-brutal-indigo {
+  box-shadow: 0 3.5px 0 #141413;
+}
+
+.paper-sheet {
+  box-shadow: 0 2px 0 rgba(20, 20, 19, 0.12), 0 18px 42px -12px rgba(20, 20, 19, 0.22);
+  border: 1px solid rgba(20, 20, 19, 0.08);
+}
+
+.dark .paper-sheet {
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5), 0 24px 52px -12px rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* Safe area bottom padding for mobile PWA */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Subtle custom scrollbars for studio panels */
+.studio-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.studio-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(92, 91, 87, 0.28);
+  border-radius: 999px;
+}
+
+.dark .studio-scroll::-webkit-scrollbar-thumb {
+  background: rgba(244, 243, 239, 0.2);
+}
+
+/* Dot grid background for studio preview desk */
+.desk-grid {
+  background-image: radial-gradient(rgba(20, 20, 19, 0.13) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .desk-grid {
+  background-image: radial-gradient(rgba(244, 243, 239, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
