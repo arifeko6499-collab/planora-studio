@@ -5,17 +5,17 @@ import {
   FileText,
   Home,
   LayoutGrid,
-  LogOut,
   Menu,
   Moon,
   Sun,
   Trash2,
-  User,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { TranslationDict } from '../i18n/translations';
-import { AppView, DownloadRecord, Locale, SavedDraft, UserProfile } from '../types/planner';
+import { AppView, DownloadRecord, Locale, SavedDraft } from '../types/planner';
+import { AccountUser } from '../services/account';
+import { AuthControls } from './AuthControls';
 
 interface HeaderProps {
   t: TranslationDict;
@@ -25,8 +25,9 @@ interface HeaderProps {
   onToggleDark: () => void;
   activeView: AppView;
   onNavigate: (view: AppView) => void;
-  user: UserProfile | null;
-  onOpenAuth: () => void;
+  entitled: boolean;
+  user: AccountUser | null;
+  onUser: (user: AccountUser) => void;
   onSignOut: () => void;
   drafts: SavedDraft[];
   history: DownloadRecord[];
@@ -43,8 +44,9 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleDark,
   activeView,
   onNavigate,
+  entitled,
   user,
-  onOpenAuth,
+  onUser,
   onSignOut,
   drafts,
   history,
@@ -73,14 +75,8 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'pricing', label: t.nav.pricing, icon: <CreditCard className="w-4 h-4" /> },
   ];
 
-  const planLabel =
-    user?.plan === 'studio'
-      ? 'Studio'
-      : user?.plan === 'pro'
-      ? 'Pro'
-      : locale === 'id'
-      ? 'Gratis'
-      : 'Free';
+  const planLabel = entitled ? 'Full' : locale === 'id' ? 'Gratis' : 'Free';
+  const libraryLabel = locale === 'id' ? 'Perpustakaan' : 'Library';
 
   return (
     <>
@@ -185,8 +181,8 @@ export const Header: React.FC<HeaderProps> = ({
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
 
-            {/* User Profile / Sign In */}
-            {user ? (
+            {/* Local library: drafts & download history (no account) */}
+            {(
               <div className="relative" ref={dropdownRef}>
                 <button
                   type="button"
@@ -194,10 +190,10 @@ export const Header: React.FC<HeaderProps> = ({
                   className="h-9 pl-1.5 pr-3 rounded-lg border border-[#E3E1D9] dark:border-[#2E2E2B] bg-white dark:bg-[#181817] hover:bg-[#F0EFEA] dark:hover:bg-[#222220] inline-flex items-center gap-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span className="w-6 h-6 rounded-md bg-[#5B5FEF] text-white text-[11px] font-bold flex items-center justify-center">
-                    {user.avatarInitials}
+                    P
                   </span>
                   <span className="hidden sm:inline text-xs font-semibold text-[#141413] dark:text-[#F4F3EF] max-w-[90px] truncate">
-                    {user.name}
+                    {user ? user.name.split(' ')[0] : libraryLabel}
                   </span>
                 </button>
 
@@ -213,16 +209,16 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="flex items-start justify-between gap-2 pb-3 border-b border-[#E3E1D9] dark:border-[#2E2E2B]">
                         <div className="min-w-0">
                           <div className="text-sm font-bold text-[#141413] dark:text-[#F4F3EF] truncate">
-                            {user.name}
+                            {libraryLabel}
                           </div>
                           <div className="text-xs text-[#5C5B57] dark:text-[#A1A09A] truncate">
-                            {user.email}
+                            {locale === 'id' ? 'Tersimpan lokal di browser ini' : 'Stored locally in this browser'}
                           </div>
                           <div className="text-xs font-semibold text-[#5B5FEF] mt-1">
-                            {t.auth.profilePlan}: {planLabel}
+                            Planora {planLabel}
                           </div>
                         </div>
-                        {user.plan === 'free' && (
+                        {!entitled && (
                           <button
                             type="button"
                             onClick={() => {
@@ -231,7 +227,7 @@ export const Header: React.FC<HeaderProps> = ({
                             }}
                             className="px-2.5 py-1.5 rounded-lg bg-[#5B5FEF] text-white text-[11px] font-semibold hover:bg-[#4B4FD8] whitespace-nowrap shrink-0 cursor-pointer"
                           >
-                            {t.auth.profileUpgrade}
+                            {locale === 'id' ? 'Buka Full' : 'Unlock Full'}
                           </button>
                         )}
                       </div>
@@ -246,7 +242,7 @@ export const Header: React.FC<HeaderProps> = ({
                               : 'text-[#5C5B57] dark:text-[#A1A09A]'
                           }`}
                         >
-                          {t.auth.profileDrafts} ({drafts.length})
+                          {locale === 'id' ? 'Draf tersimpan' : 'Saved drafts'} ({drafts.length})
                         </button>
                         <button
                           type="button"
@@ -257,7 +253,7 @@ export const Header: React.FC<HeaderProps> = ({
                               : 'text-[#5C5B57] dark:text-[#A1A09A]'
                           }`}
                         >
-                          {t.auth.profileHistory} ({history.length})
+                          {locale === 'id' ? 'Riwayat unduhan' : 'Download history'} ({history.length})
                         </button>
                       </div>
 
@@ -265,7 +261,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {profileTab === 'drafts' ? (
                           drafts.length === 0 ? (
                             <p className="text-xs text-[#5C5B57] dark:text-[#A1A09A] py-4 text-center">
-                              {t.auth.profileNoDrafts}
+                              {locale === 'id' ? 'Belum ada draf. Klik "Simpan draf" di Studio.' : 'No saved drafts yet. Click "Save draft" inside the Studio.'}
                             </p>
                           ) : (
                             drafts.map((d) => (
@@ -290,11 +286,11 @@ export const Header: React.FC<HeaderProps> = ({
                                     }}
                                     className="px-2 py-1 rounded text-[11px] font-semibold bg-[#5B5FEF]/10 text-[#5B5FEF] hover:bg-[#5B5FEF]/20 cursor-pointer"
                                   >
-                                    {t.auth.loadDraft}
+                                    {locale === 'id' ? 'Muat' : 'Load'}
                                   </button>
                                   <button
                                     type="button"
-                                    aria-label={t.auth.deleteDraft}
+                                    aria-label={locale === 'id' ? 'Hapus' : 'Delete'}
                                     onClick={() => onDeleteDraft(d.id)}
                                     className="p-1 text-[#5C5B57] hover:text-[#FF6B57] cursor-pointer"
                                   >
@@ -306,7 +302,7 @@ export const Header: React.FC<HeaderProps> = ({
                           )
                         ) : history.length === 0 ? (
                           <p className="text-xs text-[#5C5B57] dark:text-[#A1A09A] py-4 text-center">
-                            {t.auth.profileNoHistory}
+                            {locale === 'id' ? 'Belum ada ekspor. Buat file PDF atau .docx untuk melihatnya di sini.' : 'No exports yet. Generate a PDF or .docx file to see it here.'}
                           </p>
                         ) : (
                           history.map((h) => (
@@ -337,30 +333,22 @@ export const Header: React.FC<HeaderProps> = ({
                         )}
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onSignOut();
-                          setProfileOpen(false);
-                        }}
-                        className="mt-3 pt-2.5 border-t border-[#E3E1D9] dark:border-[#2E2E2B] w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-[#5C5B57] dark:text-[#A1A09A] hover:text-[#FF6B57] cursor-pointer"
-                      >
-                        <LogOut className="w-3.5 h-3.5" />
-                        {t.auth.profileSignOut}
-                      </button>
+                      <div className="mt-3 pt-3 border-t border-[#E3E1D9] dark:border-[#2E2E2B] space-y-2">
+                        <AuthControls locale={locale} user={user} onUser={onUser} compact />
+                        {user && (
+                          <button
+                            type="button"
+                            onClick={() => { onSignOut(); setProfileOpen(false); }}
+                            className="text-xs font-semibold text-[#5C5B57] dark:text-[#A1A09A] hover:text-[#FF6B57] cursor-pointer"
+                          >
+                            {locale === 'id' ? 'Keluar' : 'Sign out'}
+                          </button>
+                        )}
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-lg btn-tactile-ink text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <User className="w-3.5 h-3.5" />
-                {t.nav.signIn}
-              </button>
             )}
 
             {/* Mobile menu toggle */}
@@ -402,18 +390,6 @@ export const Header: React.FC<HeaderProps> = ({
                   {item.label}
                 </button>
               ))}
-              {!user && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    onOpenAuth();
-                  }}
-                  className="w-full mt-2 py-2.5 rounded-lg bg-[#141413] dark:bg-[#F4F3EF] text-white dark:text-[#141413] text-sm font-bold cursor-pointer"
-                >
-                  {t.nav.signIn}
-                </button>
-              )}
             </motion.div>
           )}
         </AnimatePresence>

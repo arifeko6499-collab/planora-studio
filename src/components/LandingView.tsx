@@ -21,12 +21,14 @@ import { TranslationDict } from '../i18n/translations';
 import { Locale, PlannerConfig, PlannerModuleId, ThemeId } from '../types/planner';
 import { buildPreviewPages, createDefaultConfig } from '../utils/plannerBuilder';
 import { PlannerPageRenderer } from './PlannerPageRenderer';
+import { SalesSections } from './SalesSections';
 
 interface LandingViewProps {
   t: TranslationDict;
   locale: Locale;
   onStartBuilding: (moduleId?: PlannerModuleId, themeId?: ThemeId) => void;
   onViewPricing: () => void;
+  onOpenLegal?: () => void;
 }
 
 const MODULE_ICONS: Record<PlannerModuleId, React.ReactNode> = {
@@ -49,6 +51,7 @@ export const LandingView: React.FC<LandingViewProps> = ({
   locale,
   onStartBuilding,
   onViewPricing,
+  onOpenLegal,
 }) => {
   const [heroTheme, setHeroTheme] = useState<ThemeId>('minimal-editorial');
   const [heroContentLocale, setHeroContentLocale] = useState<Locale>(locale);
@@ -387,6 +390,8 @@ export const LandingView: React.FC<LandingViewProps> = ({
         </div>
       </section>
 
+      <SalesSections locale={locale} onViewPricing={onViewPricing} />
+
       {/* Quiet Footer */}
       <footer className="border-t border-[#E3E1D9] dark:border-[#2E2E2B] bg-[#F8F7F4] dark:bg-[#0F0F0E] pb-20 md:pb-8">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
@@ -400,6 +405,11 @@ export const LandingView: React.FC<LandingViewProps> = ({
           </div>
           <div className="text-xs text-[#5C5B57] dark:text-[#A1A09A] sm:text-right">
             <div className="font-semibold text-[#141413] dark:text-[#F4F3EF]">{t.footer.marketNote}</div>
+            {onOpenLegal && (
+              <button type="button" onClick={onOpenLegal} className="mt-1 text-[#5B5FEF] hover:underline cursor-pointer">
+                License · Terms · Privacy · Refunds
+              </button>
+            )}
             <div className="mt-1">{t.footer.copyright}</div>
           </div>
         </div>

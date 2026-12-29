@@ -1,4 +1,4 @@
-import { Locale, PaymentMethodId, PlannerModuleId, ThemeId } from '../types/planner';
+import { Locale, PlannerModuleId, ThemeId } from '../types/planner';
 
 export interface PlannerContentCopy {
   daysShortMon: string[];
@@ -324,103 +324,6 @@ export interface TranslationDict {
     backToStudio: string;
     errorText: string;
   };
-  pricing: {
-    kicker: string;
-    title: string;
-    subtitle: string;
-    paymentRegionNote: string;
-    currentPlan: string;
-    includedLabel: string;
-    tiers: {
-      free: {
-        name: string;
-        audience: string;
-        price: string;
-        cadence: string;
-        cta: string;
-        features: string[];
-      };
-      pro: {
-        name: string;
-        audience: string;
-        price: string;
-        cadence: string;
-        cta: string;
-        popularLabel: string;
-        features: string[];
-      };
-      studio: {
-        name: string;
-        audience: string;
-        price: string;
-        cadence: string;
-        cta: string;
-        features: string[];
-      };
-    };
-    faqTitle: string;
-    faqs: { q: string; a: string }[];
-  };
-  checkout: {
-    title: string;
-    subtitle: string;
-    orderSummary: string;
-    customerDetails: string;
-    nameLabel: string;
-    emailLabel: string;
-    phoneLabel: string;
-    phoneOptional: string;
-    promoLabel: string;
-    promoPlaceholder: string;
-    promoApply: string;
-    promoApplied: string;
-    promoInvalid: string;
-    promoHint: string;
-    paymentMethodLabel: string;
-    gatewayBadge: string;
-    subtotal: string;
-    discount: string;
-    total: string;
-    payNow: string;
-    processing: string;
-    sandboxNotice: string;
-    successTitle: string;
-    successDesc: string;
-    transactionId: string;
-    continueToStudio: string;
-    methods: Record<PaymentMethodId, { name: string; sub: string }>;
-  };
-  auth: {
-    signInTitle: string;
-    signUpTitle: string;
-    signInSubtitle: string;
-    signUpSubtitle: string;
-    googleBtn: string;
-    orDivider: string;
-    nameLabel: string;
-    namePlaceholder: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    passwordLabel: string;
-    passwordPlaceholder: string;
-    submitSignIn: string;
-    submitSignUp: string;
-    switchToSignUp: string;
-    switchToSignIn: string;
-    demoQuickBtn: string;
-    demoNote: string;
-    errorRequired: string;
-    errorPassword: string;
-    profilePlan: string;
-    profileDrafts: string;
-    profileHistory: string;
-    profileNoDrafts: string;
-    profileNoHistory: string;
-    profileUpgrade: string;
-    profileSignOut: string;
-    loadDraft: string;
-    deleteDraft: string;
-  };
   footer: {
     tagline: string;
     product: string;
@@ -442,7 +345,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       studio: 'Studio',
       templates: 'Templates',
       pricing: 'Pricing',
-      signIn: 'Sign in',
+      signIn: 'Library',
       openStudio: 'Open Studio',
     },
     pwa: {
@@ -458,11 +361,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     },
     hero: {
       kicker: 'Printable PDF & editable Word (.docx)',
-      headline: 'Design custom planners ready to print or sell.',
+      headline: 'Design custom planners ready to print or sell — $9.99 once, no subscription.',
       subheadline:
         'Bundle daily schedules, habit trackers, budgets, and journals into a single book. Switch languages between English and Bahasa Indonesia in one click and export print-ready PDF or editable Word files.',
-      primaryCta: 'Start Building Free',
-      secondaryCta: 'View Pricing',
+      primaryCta: 'Start Building',
+      secondaryCta: 'See Full Access — $9.99',
       liveThemeLabel: 'Cover theme',
       liveLangLabel: 'Preview language',
       proofItems: [
@@ -501,8 +404,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       title: 'Twelve structured layouts built for real routines',
       subtitle: 'Select any module to open it directly in the builder workspace.',
       tryModule: 'Open in Studio',
-      freeLabel: 'Free tier',
-      proLabel: 'Pro',
+      freeLabel: 'Free',
+      proLabel: 'Full',
     },
     comparison: {
       kicker: 'Why Planora Studio',
@@ -528,7 +431,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
           planora: 'Single config exports both formats',
         },
         {
-          feature: 'Reseller branding (Etsy, Gumroad, Lynk.id)',
+          feature: 'Reseller branding (Etsy, Gumroad)',
           manual: 'Edit cover credits page by page',
           planora: 'One brand field updates cover and footers',
         },
@@ -576,8 +479,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       fontClassic: 'Classic Studio',
       modulesHeading: 'Include planner modules',
       modulesHint: 'Multi-select layouts to bundle into one printable book.',
-      lockedFreeHint: 'Free plan includes Daily, Weekly, and Habit templates.',
-      upgradeToUnlock: 'Upgrade to unlock all 12',
+      lockedFreeHint: 'Free includes Daily, Weekly, and Habit. Full unlocks all 12 modules.',
+      upgradeToUnlock: 'Unlock Full — $9.99 once',
       extrasHeading: 'Book structure & extras',
       extraCover: 'Styled cover page',
       extraToc: 'Table of contents',
@@ -590,7 +493,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       saveDraft: 'Save draft',
       draftSaved: 'Draft saved locally',
       exportBtn: 'Export Planner',
-      freeWatermarkNote: 'Free plan adds a light corner watermark. Upgrade to remove it.',
+      freeWatermarkNote: 'Free exports carry a small corner credit. Full removes it.',
       pageOf: 'of',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
@@ -633,9 +536,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         matchColorsBtn: 'Match Planner Colors to Photo',
         matchedNotice: 'Planner accent updated',
         logoTitle: 'Brand / shop logo',
-        logoStudioBadge: 'Studio Tier',
-        logoLockedDesc: 'Add your transparent shop logo and website handle across covers and footers.',
-        unlockStudioBtn: 'Unlock Studio Reseller',
+        logoStudioBadge: 'Full',
+        logoLockedDesc: 'Full adds your transparent shop logo and website handle across covers and footers.',
+        unlockStudioBtn: 'Unlock Full — $9.99 once',
         logoDropTitle: 'Upload PNG or JPG logo',
         logoDropSub: 'Transparent PNG recommended · Max 10MB',
         handleLabel: 'Brand handle or website',
@@ -689,14 +592,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       formatDocx: 'Editable Word (.docx)',
       formatDocxDesc: 'Real Microsoft Word tables, headings, and checklists you can freely edit.',
       formatBundle: 'Both PDF + Word (.docx)',
-      formatBundleDesc: 'Complete seller pack ideal for Etsy, Gumroad, and Lynk.id listings.',
+      formatBundleDesc: 'Complete seller pack ideal for Etsy and Gumroad listings.',
       recommended: 'Best for sellers',
       summaryPages: 'Pages',
       summarySize: 'Format',
       summaryLang: 'Content language',
       summaryWatermark: 'Watermark',
-      watermarkFree: 'Corner credit (Free tier)',
-      watermarkNone: 'None (Unlocked)',
+      watermarkFree: 'Corner credit (Free)',
+      watermarkNone: 'None (Full)',
       startExport: 'Generate & Download',
       cancel: 'Cancel',
       progressSteps: [
@@ -711,146 +614,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       backToStudio: 'Back to Studio',
       errorText: 'Export could not complete. Please try again with fewer pages or reload.',
     },
-    pricing: {
-      kicker: 'Simple pricing',
-      title: 'Start free, unlock full studio export once',
-      subtitle: 'Switch between USD and IDR using the language switcher in the header.',
-      paymentRegionNote: 'Showing international USD pricing · Cards, Apple/Google Pay & PayPal supported',
-      currentPlan: 'Current plan',
-      includedLabel: 'Included in your account',
-      tiers: {
-        free: {
-          name: 'Starter Free',
-          audience: 'For personal planning & testing exports',
-          price: '$0',
-          cadence: 'forever',
-          cta: 'Use Free Plan',
-          features: [
-            '3 core templates (Daily, Weekly, Habit)',
-            'All 12 editorial cover themes',
-            'EN & ID bilingual planner generation',
-            'PDF & .docx export with light corner watermark',
-          ],
-        },
-        pro: {
-          name: 'Pro One-Time Pass',
-          audience: 'For creators & daily productivity enthusiasts',
-          price: '$19',
-          cadence: 'one-time payment',
-          cta: 'Unlock Pro Pass',
-          popularLabel: 'Most popular',
-          features: [
-            'All 12 planner modules & unlimited bundles',
-            'No watermarks on PDF or Word exports',
-            'Custom brand colors & reseller cover credits',
-            'Local draft library & full export history',
-          ],
-        },
-        studio: {
-          name: 'Studio Reseller',
-          audience: 'For Etsy, Gumroad & Lynk.id digital sellers',
-          price: '$49',
-          cadence: 'one-time commercial license',
-          cta: 'Get Studio License',
-          features: [
-            'Everything in Pro One-Time Pass',
-            'Commercial rights to sell exported planners',
-            'Clean white-label cover & footer formatting',
-            'Priority template updates for 2027+',
-          ],
-        },
-      },
-      faqTitle: 'Common questions',
-      faqs: [
-        {
-          q: 'Can I really edit the downloaded Microsoft Word (.docx) file?',
-          a: 'Yes. Planora exports native Word headings, styled tables, and checklists—not flattened screenshots—so you or your buyers can edit text, colors, and rows in Word or Google Docs.',
-        },
-        {
-          q: 'Can I generate Indonesian planners while keeping the app in English?',
-          a: 'Yes. Inside the Studio, the Planner Content Language setting is completely independent from the interface language, making it effortless to serve both markets.',
-        },
-        {
-          q: 'How does checkout work in this preview?',
-          a: 'Checkout runs through a modular paymentService adapter with realistic gateway selection (Stripe/Lemon Squeezy/Paddle for USD, Midtrans/Xendit/Mayar for IDR) and a simulated instant-success test mode.',
-        },
-      ],
-    },
-    checkout: {
-      title: 'Complete your upgrade',
-      subtitle: 'Instant simulated test checkout — no real card is charged.',
-      orderSummary: 'Order summary',
-      customerDetails: 'Customer details',
-      nameLabel: 'Full name',
-      emailLabel: 'Email address',
-      phoneLabel: 'WhatsApp / phone',
-      phoneOptional: 'Optional',
-      promoLabel: 'Promo code',
-      promoPlaceholder: 'Enter PLANORA20',
-      promoApply: 'Apply',
-      promoApplied: '20% discount applied',
-      promoInvalid: 'Invalid code. Try PLANORA20',
-      promoHint: 'Use code PLANORA20 for 20% off.',
-      paymentMethodLabel: 'Payment method',
-      gatewayBadge: 'Adapter ready: Stripe · Lemon Squeezy · Paddle',
-      subtotal: 'Subtotal',
-      discount: 'Discount',
-      total: 'Total due',
-      payNow: 'Complete Payment',
-      processing: 'Confirming payment…',
-      sandboxNotice: 'Test mode: simulates instant gateway confirmation and unlocks your selected plan locally.',
-      successTitle: 'Upgrade activated',
-      successDesc: 'Your account now has full access to templates, custom branding, and watermark-free exports.',
-      transactionId: 'Reference ID',
-      continueToStudio: 'Return to Studio',
-      methods: {
-        qris: { name: 'QRIS', sub: 'All Indonesian e-wallets & mobile banks' },
-        dana: { name: 'DANA', sub: 'Instant e-wallet payment' },
-        ovo: { name: 'OVO', sub: 'Instant e-wallet payment' },
-        shopeepay: { name: 'ShopeePay', sub: 'Instant QR / app checkout' },
-        va_bca: { name: 'BCA Virtual Account', sub: 'Automatic verification' },
-        va_mandiri: { name: 'Mandiri Virtual Account', sub: 'Automatic verification' },
-        card: { name: 'Credit / Debit Card', sub: 'Visa, Mastercard, Amex' },
-        wallet: { name: 'Apple Pay / Google Pay', sub: 'Express one-tap checkout' },
-        paypal: { name: 'PayPal', sub: 'International buyer protection' },
-      },
-    },
-    auth: {
-      signInTitle: 'Welcome back',
-      signUpTitle: 'Create your account',
-      signInSubtitle: 'Access saved drafts, export history, and your plan status.',
-      signUpSubtitle: 'Save custom planner configurations and track every download.',
-      googleBtn: 'Continue with Google',
-      orDivider: 'or with email',
-      nameLabel: 'Full name',
-      namePlaceholder: 'Maya Santoso',
-      emailLabel: 'Email address',
-      emailPlaceholder: 'you@studio.com',
-      passwordLabel: 'Password',
-      passwordPlaceholder: 'At least 6 characters',
-      submitSignIn: 'Sign in',
-      submitSignUp: 'Create account',
-      switchToSignUp: 'New to Planora? Create an account',
-      switchToSignIn: 'Already have an account? Sign in',
-      demoQuickBtn: 'Try instant Demo Session',
-      demoNote: 'Local demo session enabled — ready to plug into Firebase Auth or Supabase Auth.',
-      errorRequired: 'Please enter a valid email address.',
-      errorPassword: 'Password must be at least 6 characters.',
-      profilePlan: 'Active plan',
-      profileDrafts: 'Saved drafts',
-      profileHistory: 'Download history',
-      profileNoDrafts: 'No saved drafts yet. Click "Save draft" inside the Studio.',
-      profileNoHistory: 'No exports yet. Generate a PDF or .docx file to see it here.',
-      profileUpgrade: 'Upgrade plan',
-      profileSignOut: 'Sign out',
-      loadDraft: 'Load',
-      deleteDraft: 'Delete',
-    },
     footer: {
       tagline: 'Modular digital planner studio built for independent creators and sellers worldwide.',
       product: 'Product',
       markets: 'Markets',
-      marketNote: 'English (USD) & Bahasa Indonesia (IDR)',
+      marketNote: 'English & Bahasa Indonesia · Secure checkout by Paddle',
       copyright: '© 2026 Planora Studio. All rights reserved.',
     },
     plannerContent: {
@@ -882,7 +650,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       notesTitle: 'Notes & Ideas',
       notesPrompt: 'Capture sketches, meeting notes, and open thoughts.',
       dailyQuoteLabel: 'Daily Thought',
-      watermarkText: 'Created with Planora Studio — Free Plan',
+      watermarkText: 'Created with Planora Studio',
       quotes: [
         'Small consistent steps build remarkable years.',
         'Clarity begins the moment you write it down.',
@@ -1007,7 +775,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       studio: 'Studio',
       templates: 'Template',
       pricing: 'Harga',
-      signIn: 'Masuk',
+      signIn: 'Perpustakaan',
       openStudio: 'Buka Studio',
     },
     pwa: {
@@ -1026,7 +794,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       headline: 'Buat planner custom siap cetak atau jual kembali.',
       subheadline:
         'Gabungkan jadwal harian, pelacak kebiasaan, anggaran keuangan, dan jurnal dalam satu buku. Ganti bahasa Indonesia atau Inggris sekali klik lalu unduh dalam format PDF maupun Word.',
-      primaryCta: 'Mulai Buat Gratis',
+      primaryCta: 'Mulai Membuat',
       secondaryCta: 'Lihat Harga',
       liveThemeLabel: 'Tema sampul',
       liveLangLabel: 'Bahasa pratinjau',
@@ -1067,7 +835,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       subtitle: 'Klik modul mana saja untuk langsung membukanya di ruang kerja Studio.',
       tryModule: 'Buka di Studio',
       freeLabel: 'Gratis',
-      proLabel: 'Pro',
+      proLabel: 'Full',
     },
     comparison: {
       kicker: 'Mengapa Planora Studio',
@@ -1093,7 +861,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
           planora: 'Satu konfigurasi mengekspor keduanya',
         },
         {
-          feature: 'Branding reseller (Lynk.id, Etsy, Gumroad)',
+          feature: 'Branding reseller (Etsy, Gumroad)',
           manual: 'Ubah kredit sampul satu per satu',
           planora: 'Satu kolom brand memperbarui sampul & footer',
         },
@@ -1141,8 +909,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       fontClassic: 'Studio Klasik',
       modulesHeading: 'Pilih modul planner',
       modulesHint: 'Pilih beberapa template untuk digabung menjadi satu buku.',
-      lockedFreeHint: 'Paket Gratis mencakup template Harian, Mingguan, dan Kebiasaan.',
-      upgradeToUnlock: 'Upgrade untuk buka semua 12',
+      lockedFreeHint: 'Gratis mencakup Harian, Mingguan, dan Kebiasaan. Full membuka 12 modul.',
+      upgradeToUnlock: 'Buka Full — $9.99 sekali bayar',
       extrasHeading: 'Struktur & halaman tambahan',
       extraCover: 'Halaman sampul bergaya',
       extraToc: 'Daftar isi otomatis',
@@ -1155,7 +923,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       saveDraft: 'Simpan draf',
       draftSaved: 'Draf tersimpan di perangkat',
       exportBtn: 'Ekspor Planner',
-      freeWatermarkNote: 'Paket Gratis menambahkan watermark kecil di sudut. Upgrade untuk menghapusnya.',
+      freeWatermarkNote: 'Ekspor gratis membawa kredit kecil di sudut. Full menghapusnya.',
       pageOf: 'dari',
       zoomIn: 'Perbesar',
       zoomOut: 'Perkecil',
@@ -1198,9 +966,9 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         matchColorsBtn: 'Sesuaikan Warna Planner dengan Foto',
         matchedNotice: 'Warna planner disesuaikan',
         logoTitle: 'Logo brand / toko',
-        logoStudioBadge: 'Paket Studio',
-        logoLockedDesc: 'Tambahkan logo transparan toko dan akun/website di sampul serta footer planner.',
-        unlockStudioBtn: 'Buka Lisensi Studio',
+        logoStudioBadge: 'Full',
+        logoLockedDesc: 'Full menambahkan logo transparan toko dan akun/website di sampul serta footer planner.',
+        unlockStudioBtn: 'Buka Full — $9.99 sekali bayar',
         logoDropTitle: 'Unggah logo PNG atau JPG',
         logoDropSub: 'Disarankan PNG transparan · Maks 10MB',
         handleLabel: 'Nama toko / website',
@@ -1254,14 +1022,14 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       formatDocx: 'Word Editable (.docx)',
       formatDocxDesc: 'Tabel, judul, dan ceklis asli Microsoft Word yang mudah diedit ulang.',
       formatBundle: 'Paket PDF + Word (.docx)',
-      formatBundleDesc: 'Pilihan ideal untuk dijual di Lynk.id, Etsy, maupun Gumroad.',
+      formatBundleDesc: 'Pilihan ideal untuk dijual di Etsy maupun Gumroad.',
       recommended: 'Favorit seller',
       summaryPages: 'Halaman',
       summarySize: 'Format',
       summaryLang: 'Bahasa isi',
       summaryWatermark: 'Watermark',
-      watermarkFree: 'Kredit sudut (Paket Gratis)',
-      watermarkNone: 'Tanpa watermark (Aktif)',
+      watermarkFree: 'Kredit sudut (Gratis)',
+      watermarkNone: 'Tidak ada (Full)',
       startExport: 'Buat & Unduh File',
       cancel: 'Batal',
       progressSteps: [
@@ -1276,146 +1044,11 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       backToStudio: 'Kembali ke Studio',
       errorText: 'Proses ekspor gagal. Silakan coba lagi dengan jumlah halaman lebih sedikit.',
     },
-    pricing: {
-      kicker: 'Harga transparan',
-      title: 'Mulai gratis, bayar sekali untuk akses penuh',
-      subtitle: 'Beralih antara mata uang IDR dan USD langsung dari sakelar bahasa di header.',
-      paymentRegionNote: 'Menampilkan harga lokal IDR · Mendukung QRIS, e-Wallet & Virtual Account',
-      currentPlan: 'Paket aktif',
-      includedLabel: 'Sudah aktif di akun kamu',
-      tiers: {
-        free: {
-          name: 'Starter Gratis',
-          audience: 'Untuk perencanaan pribadi & mencoba ekspor',
-          price: 'Rp0',
-          cadence: 'selamanya',
-          cta: 'Gunakan Paket Gratis',
-          features: [
-            '3 template inti (Harian, Mingguan, Kebiasaan)',
-            'Semua 12 tema sampul editorial',
-            'Output dwibahasa Indonesia & Inggris',
-            'Ekspor PDF & .docx dengan watermark ringan',
-          ],
-        },
-        pro: {
-          name: 'Pro Sekali Bayar',
-          audience: 'Untuk kreator & produktivitas harian tanpa batas',
-          price: 'Rp149.000',
-          cadence: 'sekali bayar',
-          cta: 'Aktifkan Paket Pro',
-          popularLabel: 'Paling diminati',
-          features: [
-            'Semua 12 modul planner & bundel tanpa batas',
-            'Bebas watermark di file PDF maupun Word',
-            'Warna brand khusus & kredit sampul kustom',
-            'Simpan draf lokal & riwayat unduhan penuh',
-          ],
-        },
-        studio: {
-          name: 'Studio Reseller',
-          audience: 'Untuk seller produk digital Lynk.id, Etsy & Gumroad',
-          price: 'Rp349.000',
-          cadence: 'lisensi komersial sekali bayar',
-          cta: 'Ambil Lisensi Studio',
-          features: [
-            'Semua fitur di Pro Sekali Bayar',
-            'Izin komersial untuk menjual hasil planner',
-            'Format sampul & footer white-label bersih',
-            'Prioritas pembaruan template 2027+',
-          ],
-        },
-      },
-      faqTitle: 'Pertanyaan umum',
-      faqs: [
-        {
-          q: 'Apakah file Word (.docx) benar-benar bisa diedit?',
-          a: 'Ya. Planora membuat judul, tabel, dan ceklis asli Microsoft Word—bukan gambar tempel—sehingga teks, warna, dan baris bebas diubah di Word maupun Google Docs.',
-        },
-        {
-          q: 'Bisakah saya membuat planner berbahasa Inggris saat aplikasi memakai Bahasa Indonesia?',
-          a: 'Tentu. Pengaturan Bahasa Isi Planner di dalam Studio terpisah dari bahasa antarmuka, cocok bagi seller lokal maupun pasar internasional.',
-        },
-        {
-          q: 'Bagaimana proses pembayaran pada versi pratinjau ini?',
-          a: 'Checkout terhubung dengan adapter paymentService modular (siap untuk Midtrans/Xendit/Mayar di Indonesia dan Stripe/Lemon Squeezy/Paddle di luar negeri) dengan simulasi sukses instan.',
-        },
-      ],
-    },
-    checkout: {
-      title: 'Selesaikan upgrade',
-      subtitle: 'Mode simulasi pembayaran — tidak ada saldo atau kartu yang terpotong.',
-      orderSummary: 'Ringkasan pesanan',
-      customerDetails: 'Data pembeli',
-      nameLabel: 'Nama lengkap',
-      emailLabel: 'Alamat email',
-      phoneLabel: 'Nomor WhatsApp',
-      phoneOptional: 'Opsional',
-      promoLabel: 'Kode promo',
-      promoPlaceholder: 'Masukkan PLANORA20',
-      promoApply: 'Terapkan',
-      promoApplied: 'Diskon 20% berhasil diterapkan',
-      promoInvalid: 'Kode tidak valid. Coba PLANORA20',
-      promoHint: 'Gunakan kode PLANORA20 untuk hemat 20%.',
-      paymentMethodLabel: 'Metode pembayaran',
-      gatewayBadge: 'Siap integrasi: Midtrans · Xendit · Mayar',
-      subtotal: 'Subtotal',
-      discount: 'Diskon',
-      total: 'Total bayar',
-      payNow: 'Bayar Sekarang',
-      processing: 'Memverifikasi pembayaran…',
-      sandboxNotice: 'Mode uji coba: mensimulasikan konfirmasi instan dan membuka akses paket secara lokal.',
-      successTitle: 'Upgrade berhasil aktif',
-      successDesc: 'Akun kamu kini memiliki akses penuh ke seluruh template, branding kustom, dan ekspor tanpa watermark.',
-      transactionId: 'ID Transaksi',
-      continueToStudio: 'Lanjut ke Studio',
-      methods: {
-        qris: { name: 'QRIS', sub: 'Semua e-wallet & mobile banking Indonesia' },
-        dana: { name: 'DANA', sub: 'Pembayaran dompet digital instan' },
-        ovo: { name: 'OVO', sub: 'Pembayaran dompet digital instan' },
-        shopeepay: { name: 'ShopeePay', sub: 'Bayar cepat via QR / aplikasi' },
-        va_bca: { name: 'Virtual Account BCA', sub: 'Verifikasi otomatis' },
-        va_mandiri: { name: 'Virtual Account Mandiri', sub: 'Verifikasi otomatis' },
-        card: { name: 'Kartu Kredit / Debit', sub: 'Visa, Mastercard, Amex' },
-        wallet: { name: 'Apple Pay / Google Pay', sub: 'Pembayaran sekali ketuk' },
-        paypal: { name: 'PayPal', sub: 'Perlindungan pembeli internasional' },
-      },
-    },
-    auth: {
-      signInTitle: 'Selamat datang kembali',
-      signUpTitle: 'Buat akun baru',
-      signInSubtitle: 'Akses draf tersimpan, riwayat ekspor, dan status paket aktifmu.',
-      signUpSubtitle: 'Simpan konfigurasi planner dan catat setiap file yang diunduh.',
-      googleBtn: 'Masuk dengan Google',
-      orDivider: 'atau gunakan email',
-      nameLabel: 'Nama lengkap',
-      namePlaceholder: 'Raka Pratama',
-      emailLabel: 'Alamat email',
-      emailPlaceholder: 'kamu@studio.id',
-      passwordLabel: 'Kata sandi',
-      passwordPlaceholder: 'Minimal 6 karakter',
-      submitSignIn: 'Masuk',
-      submitSignUp: 'Daftar sekarang',
-      switchToSignUp: 'Belum punya akun? Daftar gratis',
-      switchToSignIn: 'Sudah punya akun? Masuk di sini',
-      demoQuickBtn: 'Coba Sesi Demo instan',
-      demoNote: 'Sesi demo lokal aktif — modular & siap dihubungkan ke Firebase Auth atau Supabase Auth.',
-      errorRequired: 'Masukkan alamat email yang valid.',
-      errorPassword: 'Kata sandi minimal terdiri dari 6 karakter.',
-      profilePlan: 'Paket aktif',
-      profileDrafts: 'Draf tersimpan',
-      profileHistory: 'Riwayat unduhan',
-      profileNoDrafts: 'Belum ada draf tersimpan. Klik "Simpan draf" di dalam Studio.',
-      profileNoHistory: 'Belum ada file diunduh. Ekspor PDF atau .docx untuk mencatatnya di sini.',
-      profileUpgrade: 'Upgrade paket',
-      profileSignOut: 'Keluar',
-      loadDraft: 'Buka',
-      deleteDraft: 'Hapus',
-    },
     footer: {
       tagline: 'Studio pembuat planner digital modular untuk kreator dan seller lokal maupun global.',
       product: 'Produk',
       markets: 'Pasar',
-      marketNote: 'Bahasa Indonesia (IDR) & English (USD)',
+      marketNote: 'Bahasa Indonesia & English · Checkout aman via Paddle',
       copyright: '© 2026 Planora Studio. Hak cipta dilindungi.',
     },
     plannerContent: {
@@ -1572,6 +1205,6 @@ export function detectInitialLocale(): Locale {
   } catch {
     // ignore storage access issues
   }
-  const navLang = (navigator.language || 'en').toLowerCase();
-  return navLang.startsWith('id') ? 'id' : 'en';
+  // English is the primary sales language; Indonesian is one toggle away.
+  return 'en';
 }

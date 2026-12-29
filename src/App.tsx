@@ -2,7 +2,15 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { FREE_ALLOWED_MODULES } from './config/themes';
 import { detectInitialLocale, TRANSLATIONS } from './i18n/translations';
-import { authService } from './services/authService';
+import { localLibrary } from './services/localLibrary';
+import {
+  AccountUser,
+  demoUnlock,
+  fetchMe,
+  pollEntitled,
+  signOut,
+} from './services/account';
+import { onCheckoutCompleted, openPaddleCheckout, paddleConfig } from './services/paddle';
 import {
   AppView,
   DownloadRecord,
@@ -11,8 +19,6 @@ import {
   PlannerModuleId,
   SavedDraft,
   ThemeId,
-  UserPlan,
-  UserProfile,
 } from './types/planner';
 import { buildPreviewPages, createDefaultConfig } from './utils/plannerBuilder';
 import { Header } from './components/Header';
@@ -20,8 +26,7 @@ import { LandingView } from './components/LandingView';
 import { StudioView } from './components/StudioView';
 import { PricingView } from './components/PricingView';
 import { ExportModal } from './components/ExportModal';
-import { CheckoutModal } from './components/CheckoutModal';
-import { AuthModal } from './components/AuthModal';
+import { LegalView } from './components/LegalView';
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
 
 const DARK_KEY = 'planora_dark_mode';
@@ -41,16 +46,17 @@ export default function App() {
 
   const [activeView, setActiveView] = useState<AppView>('landing');
   const [config, setConfig] = useState<PlannerConfig>(() => createDefaultConfig(detectInitialLocale()));
-  const [user, setUser] = useState<UserProfile | null>(() => authService.getSession());
-  const [drafts, setDrafts] = useState<SavedDraft[]>(() => authService.getDrafts());
-  const [history, setHistory] = useState<DownloadRecord[]>(() => authService.getHistory());
+  const [user, setUser] = useState<AccountUser | null>(null);
+  const [drafts, setDrafts] = useState<SavedDraft[]>(() => localLibrary.getDrafts());
+  const [history, setHistory] = useState<DownloadRecord[]>(() => localLibrary.getHistory());
 
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [exportModalOpen, setExportModalOpen] = useState(false);
-  const [checkoutPlan, setCheckoutPlan] = useState<Exclude<UserPlan, 'free'> | null>(null);
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
 
   const t = TRANSLATIONS[locale];
-  const currentPlan: UserPlan = user?.plan ?? 'free';
+  const entitled = user?.entitled === true;
+  const currentPlan = entitled ? ('studio' as const) : ('free' as const);
   const pages = useMemo(() => buildPreviewPages(config), [config]);
 
   useEffect(() => {
@@ -97,7 +103,7 @@ export default function App() {
 
   const handleStartBuilding = (moduleId?: PlannerModuleId, themeId?: ThemeId) => {
     if (moduleId) {
-      const allowed = currentPlan !== 'free' || FREE_ALLOWED_MODULES.includes(moduleId);
+      const allowed = entitled || FREE_ALLOWED_MODULES.includes(moduleId);
       setConfig((prev) => ({
         ...prev,
         themeId: themeId ?? prev.themeId,
@@ -108,7 +114,8 @@ export default function App() {
           : prev.selectedModules,
       }));
       if (!allowed) {
-        setCheckoutPlan('pro');
+        setActiveView('pricing');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
     } else if (themeId) {
@@ -126,7 +133,7 @@ export default function App() {
       config,
       pageCount: pages.length,
     };
-    const next = authService.saveDraft(draft);
+    const next = localLibrary.saveDraft(draft);
     setDrafts(next);
   };
 
@@ -148,28 +155,84 @@ export default function App() {
   };
 
   const handleDeleteDraft = (id: string) => {
-    setDrafts(authService.deleteDraft(id));
+    setDrafts(localLibrary.deleteDraft(id));
   };
 
   const handleExportComplete = (record: DownloadRecord) => {
-    setHistory(authService.addHistory(record));
+    setHistory(localLibrary.addHistory(record));
   };
 
-  const handleSelectPlan = (plan: UserPlan) => {
-    if (plan === 'free') {
-      setActiveView('studio');
+  useEffect(() => {
+    fetchMe().then(setUser).catch(() => setUser(null));
+  }, []);
+
+  const handleBuy = async () => {
+    setCheckoutMessage(null);
+    if (!user) {
+      setCheckoutMessage(
+        locale === 'id'
+          ? 'Masuk dengan Google dulu, lalu pembelianmu terhubung ke akun itu.'
+          : 'Sign in with Google first, so your purchase is linked to that account.'
+      );
       return;
     }
-    setCheckoutPlan(plan);
+    if (!paddleConfig.configured) {
+      if (paddleConfig.demoMode) {
+        try {
+          setUser(await demoUnlock());
+          setCheckoutMessage(
+            locale === 'id'
+              ? 'Mode demo: Full terbuka untuk akun demo. Tidak ada pembayaran yang diambil.'
+              : 'Demo mode: Full is unlocked for the demo account. No payment was taken.'
+          );
+          setActiveView('studio');
+        } catch {
+          setCheckoutMessage(locale === 'id' ? 'Unlock demo gagal.' : 'Demo unlock failed.');
+        }
+      }
+      return;
+    }
+    setCheckoutBusy(true);
+    try {
+      onCheckoutCompleted(async () => {
+        setCheckoutMessage(
+          locale === 'id'
+            ? 'Pembayaran diterima Paddle. Memverifikasi akses Full akunmu…'
+            : 'Payment received by Paddle. Verifying Full access for your account…'
+        );
+        const confirmed = await pollEntitled();
+        setCheckoutBusy(false);
+        if (confirmed) {
+          setUser(confirmed);
+          setCheckoutMessage(
+            locale === 'id'
+              ? 'Full aktif di akun Google-mu. Selamat membuat planner!'
+              : 'Full is active on your Google account. Happy planning!'
+          );
+          setActiveView('studio');
+        } else {
+          setCheckoutMessage(
+            locale === 'id'
+              ? 'Pembayaran selesai, tetapi konfirmasi server belum tiba. Tunggu sebentar lalu muat ulang; aksesmu terbuka otomatis.'
+              : 'Payment completed, but server confirmation has not arrived yet. Wait a moment and reload; your access will unlock automatically.'
+          );
+        }
+      });
+      await openPaddleCheckout(user.id, user.email);
+      setCheckoutBusy(false);
+    } catch {
+      setCheckoutBusy(false);
+      setCheckoutMessage(
+        locale === 'id'
+          ? 'Checkout Paddle tidak bisa dibuka. Periksa koneksi lalu coba lagi.'
+          : 'Paddle checkout could not be opened. Check your connection and try again.'
+      );
+    }
   };
 
-  const handleCheckoutSuccess = (planId: Exclude<UserPlan, 'free'>) => {
-    const updatedUser = authService.updatePlan(planId);
-    if (updatedUser) setUser(updatedUser);
-  };
 
-  const handleSignOut = () => {
-    authService.signOut();
+  const handleSignOut = async () => {
+    await signOut();
     setUser(null);
   };
 
@@ -187,8 +250,9 @@ export default function App() {
             setActiveView(v);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
+          entitled={entitled}
           user={user}
-          onOpenAuth={() => setAuthModalOpen(true)}
+          onUser={setUser}
           onSignOut={handleSignOut}
           drafts={drafts}
           history={history}
@@ -214,6 +278,10 @@ export default function App() {
                   setActiveView('pricing');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
+                onOpenLegal={() => {
+                  setActiveView('legal');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
 
@@ -225,7 +293,7 @@ export default function App() {
                 onChangeConfig={setConfig}
                 userPlan={currentPlan}
                 onRequestUpgrade={() => setActiveView('pricing')}
-                onRequestStudioUpgrade={() => setCheckoutPlan('studio')}
+                onRequestStudioUpgrade={() => setActiveView('pricing')}
                 onSaveDraft={handleSaveDraft}
                 onOpenExport={() => setExportModalOpen(true)}
               />
@@ -233,22 +301,22 @@ export default function App() {
 
             {activeView === 'pricing' && (
               <PricingView
-                t={t}
                 locale={locale}
-                currentPlan={currentPlan}
-                onSelectPlan={handleSelectPlan}
+                entitled={entitled}
+                user={user}
+                onUser={setUser}
+                checkoutBusy={checkoutBusy}
+                checkoutMessage={checkoutMessage}
+                onBuy={handleBuy}
+                onOpenStudio={() => setActiveView('studio')}
+                onOpenLegal={() => setActiveView('legal')}
               />
             )}
+
+            {activeView === 'legal' && <LegalView locale={locale} />}
           </motion.div>
         </AnimatePresence>
 
-        <AuthModal
-          isOpen={authModalOpen}
-          onClose={() => setAuthModalOpen(false)}
-          t={t}
-          locale={locale}
-          onAuthenticated={(u) => setUser(u)}
-        />
 
         <ExportModal
           isOpen={exportModalOpen}
@@ -256,20 +324,11 @@ export default function App() {
           t={t}
           config={config}
           pages={pages}
-          showWatermark={currentPlan === 'free'}
-          allowBranding={currentPlan === 'studio'}
+          showWatermark={!entitled}
+          allowBranding={entitled}
           onExportComplete={handleExportComplete}
         />
 
-        <CheckoutModal
-          isOpen={checkoutPlan !== null}
-          onClose={() => setCheckoutPlan(null)}
-          planId={checkoutPlan ?? 'pro'}
-          locale={locale}
-          t={t}
-          user={user}
-          onSuccess={handleCheckoutSuccess}
-        />
 
         <PWAInstallPrompt t={t} />
       </div>

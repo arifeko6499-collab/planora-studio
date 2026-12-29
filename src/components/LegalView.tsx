@@ -1,0 +1,118 @@
+import React from 'react';
+import { Locale } from '../types/planner';
+
+const COPY = {
+  en: {
+    title: 'License, Terms, Privacy & Refunds',
+    updated: 'Last updated: 29 December 2026 · Planora Studio by ARVI STUDIO',
+    sections: [
+      {
+        heading: '1. License',
+        body: [
+          'Planora Studio Full is a one-time purchase that unlocks all planner modules, watermark-free exports, custom background and brand logo tools on your devices.',
+          'You may sell, give away, or use commercially the planner files you export with Planora Studio, including on Etsy, Gumroad and Payhip.',
+          'You may not resell, share, sublicense, or redistribute the Planora Studio application itself, your restore code, or access to the Full features.',
+        ],
+      },
+      {
+        heading: '2. Terms of use',
+        body: [
+          'Planora Studio runs in your browser. Drafts and download history are stored locally on your device; clearing browser storage deletes them.',
+          'You are responsible for the content you put into your planners, including any photos or logos you upload, and for checking exported files before printing or selling them.',
+          'The app is provided "as is" without warranties of any kind. To the extent permitted by law, ARVI STUDIO is not liable for indirect or consequential losses from using the app or exported files.',
+        ],
+      },
+      {
+        heading: '3. Payments',
+        body: [
+          'Payments are processed by Paddle as merchant of record. Paddle handles checkout, applicable sales tax/VAT, invoices and payment receipts. ARVI STUDIO never sees or stores your card details.',
+          'Planora Studio Full costs $9.99 as a one-time payment. There is no subscription and no recurring charge.',
+        ],
+      },
+      {
+        heading: '4. Privacy',
+        body: [
+          'Planner designs, uploaded photos and logos are processed locally in your browser and are not uploaded to our server.',
+          'When you buy Full, our server stores only an anonymous activation ID, the Paddle transaction ID, and whether the purchase is active, so the app can verify your unlock. Paddle processes your payment and billing details under its own privacy policy.',
+          'We do not sell personal data. Contact the seller through the store where you bought Planora Studio for privacy questions.',
+        ],
+      },
+      {
+        heading: '5. Refunds',
+        body: [
+          'If Planora Studio does not work as described, contact the seller within 14 days of purchase and we will arrange a refund through Paddle. Refunds are returned to the original payment method by Paddle.',
+          'If a refund is issued, Full features are deactivated. Files you already exported remain yours to use.',
+        ],
+      },
+    ],
+  },
+  id: {
+    title: 'Lisensi, Syarat, Privasi & Refund',
+    updated: 'Terakhir diperbarui: 29 Desember 2026 · Planora Studio oleh ARVI STUDIO',
+    sections: [
+      {
+        heading: '1. Lisensi',
+        body: [
+          'Planora Studio Full adalah pembelian sekali bayar yang membuka semua modul planner, ekspor tanpa watermark, serta alat foto latar dan logo brand kustom di perangkat kamu.',
+          'Kamu boleh menjual, membagikan, atau memakai secara komersial file planner yang kamu ekspor dengan Planora Studio, termasuk di Etsy, Gumroad, dan Payhip.',
+          'Kamu tidak boleh menjual ulang, membagikan, mensublisensikan, atau mendistribusikan aplikasi Planora Studio itu sendiri, kode pemulihanmu, atau akses fitur Full.',
+        ],
+      },
+      {
+        heading: '2. Syarat penggunaan',
+        body: [
+          'Planora Studio berjalan di browser kamu. Draf dan riwayat unduhan tersimpan lokal di perangkatmu; menghapus penyimpanan browser akan menghapusnya.',
+          'Kamu bertanggung jawab atas konten yang kamu masukkan ke planner, termasuk foto atau logo yang kamu unggah, dan atas pemeriksaan file ekspor sebelum dicetak atau dijual.',
+          'Aplikasi disediakan "apa adanya" tanpa jaminan apa pun. Sejauh diizinkan hukum, ARVI STUDIO tidak bertanggung jawab atas kerugian tidak langsung atau konsekuensial dari penggunaan aplikasi atau file ekspor.',
+        ],
+      },
+      {
+        heading: '3. Pembayaran',
+        body: [
+          'Pembayaran diproses Paddle sebagai merchant of record. Paddle menangani checkout, pajak penjualan/VAT yang berlaku, invoice, dan bukti pembayaran. ARVI STUDIO tidak pernah melihat atau menyimpan data kartumu.',
+          'Planora Studio Full berharga $9.99 sekali bayar. Tidak ada langganan dan tidak ada tagihan berulang.',
+        ],
+      },
+      {
+        heading: '4. Privasi',
+        body: [
+          'Desain planner, foto, dan logo yang diunggah diproses lokal di browser kamu dan tidak diunggah ke server kami.',
+          'Saat kamu membeli Full, server kami hanya menyimpan ID aktivasi anonim, ID transaksi Paddle, dan status aktif pembelian, agar aplikasi bisa memverifikasi aksesmu. Paddle memproses pembayaran dan data penagihanmu sesuai kebijakan privasinya sendiri.',
+          'Kami tidak menjual data pribadi. Hubungi penjual lewat toko tempat kamu membeli Planora Studio untuk pertanyaan privasi.',
+        ],
+      },
+      {
+        heading: '5. Refund',
+        body: [
+          'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian dan kami akan mengatur refund melalui Paddle. Refund dikembalikan Paddle ke metode pembayaran asal.',
+          'Jika refund diterbitkan, fitur Full dinonaktifkan. File yang sudah kamu ekspor tetap milikmu untuk dipakai.',
+        ],
+      },
+    ],
+  },
+} as const;
+
+export const LegalView: React.FC<{ locale: Locale }> = ({ locale }) => {
+  const c = COPY[locale];
+  return (
+    <div className="max-w-[820px] mx-auto px-4 sm:px-6 pt-12 pb-24">
+      <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141413] dark:text-[#F4F3EF]">
+        {c.title}
+      </h1>
+      <p className="mt-2 text-xs font-semibold text-[#5C5B57] dark:text-[#A1A09A]">{c.updated}</p>
+      {c.sections.map((section) => (
+        <section key={section.heading} className="mt-10">
+          <h2 className="text-lg font-bold text-[#141413] dark:text-[#F4F3EF]">{section.heading}</h2>
+          {section.body.map((paragraph) => (
+            <p
+              key={paragraph}
+              className="mt-3 text-sm leading-relaxed text-[#5C5B57] dark:text-[#A1A09A]"
+            >
+              {paragraph}
+            </p>
+          ))}
+        </section>
+      ))}
+    </div>
+  );
+};

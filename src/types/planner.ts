@@ -4,8 +4,8 @@ export type PaperSize = 'A4' | 'A5' | 'LETTER';
 export type Orientation = 'portrait' | 'landscape';
 export type StartDay = 'monday' | 'sunday';
 export type FontStyle = 'editorial' | 'modern' | 'classic';
-export type UserPlan = 'free' | 'pro' | 'studio';
-export type AppView = 'landing' | 'studio' | 'pricing';
+export type UserPlan = 'free' | 'studio';
+export type AppView = 'landing' | 'studio' | 'pricing' | 'legal';
 
 export type PlannerModuleId =
   | 'daily'
@@ -142,46 +142,4 @@ export interface DownloadRecord {
   contentLocale: Locale;
 }
 
-export interface UserProfile {
-  id: string;
-  name: string;
-  email: string;
-  plan: UserPlan;
-  provider: 'email' | 'google' | 'demo';
-  avatarInitials: string;
-  createdAt: string;
-}
 
-export type PaymentMethodId =
-  | 'qris'
-  | 'dana'
-  | 'ovo'
-  | 'shopeepay'
-  | 'va_bca'
-  | 'va_mandiri'
-  | 'card'
-  | 'wallet'
-  | 'paypal';
-
-export interface CheckoutOrder {
-  planId: Exclude<UserPlan, 'free'>;
-  currency: Currency;
-  amount: number;
-  discountAmount: number;
-  finalAmount: number;
-  promoCode?: string;
-  paymentMethod: PaymentMethodId;
-  customerName: string;
-  customerEmail: string;
-  customerPhone?: string;
-}
-
-export interface PaymentResult {
-  success: boolean;
-  transactionId: string;
-  gateway: 'midtrans' | 'xendit' | 'mayar' | 'stripe' | 'lemon_squeezy' | 'paddle';
-  status: 'paid' | 'pending' | 'failed';
-  paidAt: string;
-  planId: Exclude<UserPlan, 'free'>;
-  message: string;
-}

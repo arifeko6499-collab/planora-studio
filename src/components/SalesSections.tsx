@@ -1,0 +1,251 @@
+import React, { useState } from 'react';
+import { ArrowRight, Check, ChevronDown, ShieldCheck } from 'lucide-react';
+import { Locale } from '../types/planner';
+
+/**
+ * Long-form sales sections for the access model (original copy, honest claims).
+ * No testimonials or income claims: none exist yet, so none are shown.
+ */
+const COPY = {
+  en: {
+    problemKicker: 'The problem',
+    problemTitle: 'Making a planner by hand eats your weekend',
+    problems: [
+      'Aligning grids, tables and checkboxes in Word or Canva takes hours for one bundle.',
+      'Switching a planner between English and Indonesian means retyping every heading and prompt.',
+      'Keeping a print PDF and an editable Word version in sync doubles the work.',
+      'Generic templates rarely match your paper size, brand, or the routines you actually follow.',
+    ],
+    solutionKicker: 'The solution',
+    solutionTitle: 'Pick modules, style once, export both formats',
+    solutionBody:
+      'Planora Studio is a hosted planner builder. Choose from 12 modules, apply one of 12 themes, set your paper size and language, preview every page live, then download a print-ready PDF and a fully editable Word (.docx) file. Your purchase is access to the app through your Google account — nothing to install, and no source code to manage.',
+    includedKicker: "What's included",
+    includedTitle: 'Full access, one payment',
+    included: [
+      'All 12 planner modules: daily, weekly, monthly, habits, budget, meals, fitness, study, wedding, content, gratitude, to-dos',
+      '12 cover themes plus custom accent color, background photo and brand logo',
+      'English and Indonesian planner content, switchable per planner',
+      'A4, A5 and US Letter, portrait or landscape, Monday or Sunday start',
+      'Print-ready PDF and editable Microsoft Word (.docx) export, no watermark',
+      'Commercial license to sell the planners you export',
+      'Access linked to your Google account, usable on your devices',
+    ],
+    priceKicker: 'Pricing',
+    priceTitle: '$9.99 once. No subscription, ever.',
+    priceBody:
+      'Start free with 3 modules. Unlock Full with a single $9.99 payment through Paddle, our merchant of record, which handles checkout and applicable taxes. Access activates automatically on your Google account as soon as Paddle confirms payment.',
+    guaranteeTitle: '14-day money-back guarantee',
+    guaranteeBody:
+      'If Planora Studio does not work as described, contact us within 14 days of purchase and we will refund you through Paddle. Files you already exported stay yours.',
+    faqTitle: 'Questions before you buy',
+    faqs: [
+      {
+        q: 'What exactly am I buying?',
+        a: 'Access to the hosted Planora Studio app with all Full features, linked to your Google account. You are not buying source code or a downloadable program.',
+      },
+      {
+        q: 'Is it really one-time?',
+        a: 'Yes. $9.99 once through Paddle. No subscription, no recurring charge, no per-export fees.',
+      },
+      {
+        q: 'How fast is access activated?',
+        a: 'Automatically. Paddle confirms payment to our server by webhook and Full unlocks on your account, usually within seconds.',
+      },
+      {
+        q: 'Can I sell planners I create?',
+        a: 'Yes, the Full license covers selling your exported planners on marketplaces like Etsy and Gumroad. Reselling access to Planora itself is not allowed.',
+      },
+      {
+        q: 'Which devices can I use?',
+        a: 'Any modern browser. Sign in with the same Google account and your Full access follows you. Drafts are stored locally in each browser.',
+      },
+    ],
+    cta: 'Unlock Full — $9.99 once',
+    ctaNote: 'Secure checkout by Paddle · Instant access · 14-day guarantee',
+  },
+  id: {
+    problemKicker: 'Masalahnya',
+    problemTitle: 'Membuat planner manual menghabiskan akhir pekanmu',
+    problems: [
+      'Merapikan grid, tabel, dan checklist di Word atau Canva butuh berjam-jam untuk satu bundle.',
+      'Mengubah planner Inggris ke Indonesia berarti mengetik ulang semua judul dan prompt.',
+      'Menjaga PDF cetak dan versi Word yang bisa diedit tetap sinkron menggandakan pekerjaan.',
+      'Template generik jarang cocok dengan ukuran kertas, brand, atau rutinitasmu.',
+    ],
+    solutionKicker: 'Solusinya',
+    solutionTitle: 'Pilih modul, atur gaya sekali, ekspor dua format',
+    solutionBody:
+      'Planora Studio adalah pembuat planner berbasis web. Pilih 12 modul, terapkan 12 tema, atur kertas dan bahasa, pratinjau setiap halaman, lalu unduh PDF siap cetak dan file Word (.docx) yang bisa diedit penuh. Pembelianmu adalah akses aplikasi lewat akun Google — tanpa instalasi, tanpa mengurus source code.',
+    includedKicker: 'Isi paket',
+    includedTitle: 'Akses Full, sekali bayar',
+    included: [
+      '12 modul planner: harian, mingguan, bulanan, kebiasaan, anggaran, makanan, kebugaran, belajar, pernikahan, konten, syukur, to-do',
+      '12 tema sampul plus warna aksen, foto latar, dan logo brand kustom',
+      'Konten planner Inggris dan Indonesia, bisa diganti per planner',
+      'A4, A5, US Letter, portrait atau landscape, awal minggu Senin atau Minggu',
+      'Ekspor PDF siap cetak dan Word (.docx) yang bisa diedit, tanpa watermark',
+      'Lisensi komersial untuk menjual planner hasil ekspor',
+      'Akses terhubung akun Google, bisa dipakai di perangkatmu',
+    ],
+    priceKicker: 'Harga',
+    priceTitle: '$9.99 sekali bayar. Tanpa langganan.',
+    priceBody:
+      'Mulai gratis dengan 3 modul. Buka Full dengan satu pembayaran $9.99 lewat Paddle, merchant of record kami, yang menangani checkout dan pajak yang berlaku. Akses aktif otomatis di akun Google-mu begitu Paddle mengonfirmasi pembayaran.',
+    guaranteeTitle: 'Garansi 14 hari uang kembali',
+    guaranteeBody:
+      'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi kami dalam 14 hari sejak pembelian dan kami refund lewat Paddle. File yang sudah diekspor tetap milikmu.',
+    faqTitle: 'Pertanyaan sebelum membeli',
+    faqs: [
+      {
+        q: 'Sebenarnya saya membeli apa?',
+        a: 'Akses ke aplikasi Planora Studio dengan semua fitur Full, terhubung ke akun Google-mu. Kamu tidak membeli source code atau program unduhan.',
+      },
+      {
+        q: 'Benar sekali bayar?',
+        a: 'Benar. $9.99 sekali lewat Paddle. Tanpa langganan, tanpa tagihan berulang, tanpa biaya per ekspor.',
+      },
+      {
+        q: 'Seberapa cepat akses aktif?',
+        a: 'Otomatis. Paddle mengonfirmasi pembayaran ke server kami lewat webhook dan Full terbuka di akunmu, biasanya dalam hitungan detik.',
+      },
+      {
+        q: 'Bolehkah menjual planner buatan saya?',
+        a: 'Boleh, lisensi Full mencakup penjualan planner hasil ekspor di marketplace seperti Etsy dan Gumroad. Menjual ulang akses Planora tidak diizinkan.',
+      },
+      {
+        q: 'Perangkat apa saja yang bisa dipakai?',
+        a: 'Browser modern apa pun. Masuk dengan akun Google yang sama dan akses Full mengikutimu. Draf tersimpan lokal di tiap browser.',
+      },
+    ],
+    cta: 'Buka Full — $9.99 sekali bayar',
+    ctaNote: 'Checkout aman via Paddle · Akses instan · Garansi 14 hari',
+  },
+} as const;
+
+export const SalesSections: React.FC<{ locale: Locale; onViewPricing: () => void }> = ({
+  locale,
+  onViewPricing,
+}) => {
+  const c = COPY[locale];
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+
+  return (
+    <>
+      <section className="border-t border-[#E3E1D9] dark:border-[#2E2E2B]">
+        <div className="max-w-[920px] mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div className="text-xs font-semibold text-[#FF6B57]">{c.problemKicker}</div>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141413] dark:text-[#F4F3EF]">
+            {c.problemTitle}
+          </h2>
+          <ul className="mt-8 space-y-4">
+            {c.problems.map((problem) => (
+              <li key={problem} className="flex items-start gap-3 text-base text-[#5C5B57] dark:text-[#A1A09A]">
+                <span className="mt-2 w-2 h-2 rounded-full bg-[#FF6B57] shrink-0" />
+                <span>{problem}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-16 text-xs font-semibold text-[#5B5FEF]">{c.solutionKicker}</div>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141413] dark:text-[#F4F3EF]">
+            {c.solutionTitle}
+          </h2>
+          <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#5C5B57] dark:text-[#A1A09A]">
+            {c.solutionBody}
+          </p>
+        </div>
+      </section>
+
+      <section className="border-t border-[#E3E1D9] dark:border-[#2E2E2B] bg-white dark:bg-[#141413]">
+        <div className="max-w-[920px] mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <div className="text-xs font-semibold text-[#5B5FEF]">{c.includedKicker}</div>
+          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141413] dark:text-[#F4F3EF]">
+            {c.includedTitle}
+          </h2>
+          <ul className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+            {c.included.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 text-sm text-[#141413] dark:text-[#F4F3EF]">
+                <Check className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-14 rounded-3xl border border-[#E3E1D9] dark:border-[#2E2E2B] p-7 sm:p-9 text-center">
+            <div className="text-xs font-semibold text-[#5B5FEF]">{c.priceKicker}</div>
+            <h3 className="mt-2 text-2xl sm:text-3xl font-extrabold text-[#141413] dark:text-[#F4F3EF]">
+              {c.priceTitle}
+            </h3>
+            <p className="mt-3 text-sm sm:text-base text-[#5C5B57] dark:text-[#A1A09A] max-w-xl mx-auto leading-relaxed">
+              {c.priceBody}
+            </p>
+            <button
+              type="button"
+              onClick={onViewPricing}
+              className="mt-6 h-12 px-7 rounded-xl btn-tactile-primary text-sm font-bold inline-flex items-center gap-2 cursor-pointer"
+            >
+              {c.cta}
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <div className="mt-3 text-xs text-[#5C5B57] dark:text-[#A1A09A]">{c.ctaNote}</div>
+            <div className="mt-8 pt-6 border-t border-[#E3E1D9] dark:border-[#2E2E2B] flex items-start gap-3 text-left max-w-xl mx-auto">
+              <ShieldCheck className="w-6 h-6 text-[#10B981] shrink-0" />
+              <div>
+                <div className="text-sm font-bold text-[#141413] dark:text-[#F4F3EF]">
+                  {c.guaranteeTitle}
+                </div>
+                <p className="mt-1 text-sm text-[#5C5B57] dark:text-[#A1A09A] leading-relaxed">
+                  {c.guaranteeBody}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-[#E3E1D9] dark:border-[#2E2E2B]">
+        <div className="max-w-[760px] mx-auto px-4 sm:px-6 py-16 sm:py-20">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#141413] dark:text-[#F4F3EF] text-center">
+            {c.faqTitle}
+          </h2>
+          <div className="mt-6 divide-y divide-[#E3E1D9] dark:divide-[#2E2E2B] border-y border-[#E3E1D9] dark:border-[#2E2E2B]">
+            {c.faqs.map((faq, idx) => {
+              const expanded = openFaq === idx;
+              return (
+                <div key={faq.q}>
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(expanded ? null : idx)}
+                    className="w-full py-4 flex items-center justify-between gap-4 text-left font-bold text-sm text-[#141413] dark:text-[#F4F3EF] cursor-pointer"
+                  >
+                    <span>{faq.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {expanded && (
+                    <p className="pb-4 text-sm text-[#5C5B57] dark:text-[#A1A09A] leading-relaxed">
+                      {faq.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Sticky mobile CTA */}
+      <div className="md:hidden fixed bottom-14 left-0 right-0 z-20 px-4 pb-2 pointer-events-none">
+        <button
+          type="button"
+          onClick={onViewPricing}
+          className="pointer-events-auto w-full h-12 rounded-xl btn-tactile-primary text-sm font-bold shadow-studio cursor-pointer"
+        >
+          {c.cta}
+        </button>
+      </div>
+    </>
+  );
+};

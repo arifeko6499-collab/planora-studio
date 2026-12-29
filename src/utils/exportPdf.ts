@@ -1,4 +1,4 @@
-import jsPDF from 'jspdf';
+import { jsPDF } from 'jspdf';
 import { getThemePreset, PAPER_DIMENSIONS_MM } from '../config/themes';
 import { TRANSLATIONS } from '../i18n/translations';
 import { PlannerConfig, PreviewPage } from '../types/planner';

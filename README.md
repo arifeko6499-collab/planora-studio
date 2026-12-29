@@ -1,20 +1,66 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Planora Studio
 
-# Run and deploy your AI Studio app
+Bilingual (English / Bahasa Indonesia) digital planner generator, sold as
+**hosted app access** — buyers sign in with Google and unlock Full with a
+one-time $9.99 payment through Paddle. No source code is delivered to buyers.
 
-This contains everything you need to run your app locally.
+Design printable planners from 12 modules and 12 themes, preview every page,
+and export print-ready PDF plus fully editable Microsoft Word (.docx) files.
 
-View your app in AI Studio: https://ai.studio/apps/73c82ab8-bfa9-4c6b-b164-17fefe8a6507
+## Features
 
-## Run Locally
+- 12 modules: daily, weekly, monthly, habits, budget, meals, fitness, study,
+  wedding, content, gratitude, to-dos
+- 12 cover themes, custom accent color, background photo, brand logo
+- English and Indonesian planner content, switchable per planner
+- A4, A5 and US Letter; portrait or landscape; Monday or Sunday week start
+- PDF and native Word (.docx) export; Full exports have no watermark
+- Free builder (3 modules, corner credit) and one-time Full unlock
+- Google sign-in; entitlement verified server-side from Paddle webhooks
+- Drafts and download history stored locally in the browser
+- Installable PWA, dark mode, mobile layout
 
-**Prerequisites:**  Node.js
+## Run locally
 
+```bash
+npm install
+npm run build
+PLANORA_DEMO=true npm start   # demo login + demo unlock, no real payment
+# open http://localhost:3000
+```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+For frontend development with hot reload: `npm run dev` (port 3000). The API
+server (`npm start`) serves the built app plus `/api/*` endpoints.
+
+## Configuration
+
+Copy `.env.example` and fill in your own values. Never commit real secrets.
+
+| Variable | Where | Purpose |
+| --- | --- | --- |
+| `VITE_GOOGLE_CLIENT_ID` | browser build | Google sign-in button |
+| `GOOGLE_CLIENT_ID` | server | verify Google ID tokens |
+| `PLANORA_SESSION_SECRET` | server | sign session cookies |
+| `VITE_PADDLE_CLIENT_TOKEN` | browser build | Paddle.js client token (`test_…`/`live_…`) |
+| `VITE_PADDLE_PRICE_ID` | browser build | one-time Full price (`pri_…`) |
+| `VITE_PADDLE_ENVIRONMENT` | browser build | `sandbox` or `production` |
+| `PADDLE_WEBHOOK_SECRET` | server | verify Paddle webhooks (`pdl_ntfset_…`) |
+| `PADDLE_PRICE_ID` | server | guard: only this price grants access |
+| `PLANORA_DEMO` / `VITE_PLANORA_DEMO` | both | demo mode for testing only |
+| `PORT`, `PLANORA_DATA_DIR` | server | listen port, entitlement store |
+
+See [docs/PAYMENTS.md](docs/PAYMENTS.md) for the Paddle setup checklist and
+[docs/DEPLOY.md](docs/DEPLOY.md) for deployment.
+
+## Tests
+
+```bash
+npm run lint         # TypeScript check
+npm test             # Paddle webhook signature + entitlement logic
+npm run test:export  # real 15-page PDF/DOCX export, EN + ID, into examples/
+```
+
+## License for buyers
+
+Full buyers may sell planners they export. They may not resell or share
+access to Planora Studio itself. See the in-app legal page.
