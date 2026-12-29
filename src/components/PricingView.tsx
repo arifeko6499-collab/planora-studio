@@ -20,7 +20,7 @@ interface PricingViewProps {
 const COPY = {
   en: {
     kicker: 'One-time purchase · No subscription',
-    title: 'Planora Studio Full — $9.99 once',
+    title: 'Planora Studio Full — $14.99 once',
     subtitle:
       'Start with the free builder. Unlock everything with a single payment through Paddle, our merchant of record. Taxes are calculated by Paddle at checkout where applicable.',
     freeName: 'Free builder',
@@ -34,7 +34,7 @@ const COPY = {
     ],
     freeCta: 'Open the free builder',
     fullName: 'Planora Studio Full',
-    fullPrice: '$9.99',
+    fullPrice: '$14.99',
     fullCadence: 'one-time payment via Paddle',
     fullFeatures: [
       'All 12 planner modules, unlimited bundles',
@@ -58,7 +58,7 @@ const COPY = {
     faqs: [
       {
         q: 'Is this a subscription?',
-        a: 'No. Planora Studio Full is a one-time $9.99 purchase. There is no recurring charge.',
+        a: 'No. Planora Studio Full is a one-time $14.99 purchase. There is no recurring charge.',
       },
       {
         q: 'How does unlocking work?',
@@ -80,7 +80,7 @@ const COPY = {
   },
   id: {
     kicker: 'Sekali bayar · Tanpa langganan',
-    title: 'Planora Studio Full — $9.99 sekali bayar',
+    title: 'Planora Studio Full — $14.99 sekali bayar',
     subtitle:
       'Mulai dengan builder gratis. Buka semua fitur dengan satu pembayaran lewat Paddle, merchant of record kami. Pajak dihitung Paddle saat checkout bila berlaku.',
     freeName: 'Builder gratis',
@@ -94,7 +94,7 @@ const COPY = {
     ],
     freeCta: 'Buka builder gratis',
     fullName: 'Planora Studio Full',
-    fullPrice: '$9.99',
+    fullPrice: '$14.99',
     fullCadence: 'sekali bayar via Paddle',
     fullFeatures: [
       '12 modul planner, bundle tanpa batas',
@@ -118,7 +118,7 @@ const COPY = {
     faqs: [
       {
         q: 'Apakah ini langganan?',
-        a: 'Tidak. Planora Studio Full adalah pembelian sekali bayar $9.99. Tidak ada tagihan berulang.',
+        a: 'Tidak. Planora Studio Full adalah pembelian sekali bayar $14.99. Tidak ada tagihan berulang.',
       },
       {
         q: 'Bagaimana cara membuka fiturnya?',

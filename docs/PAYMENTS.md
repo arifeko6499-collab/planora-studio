@@ -7,10 +7,10 @@ Paddle checkout inside the app.
 
 ## Economics
 
-- Price: **$9.99 one-time**, no subscription.
-- Paddle fee: **5% + $0.50 per transaction** → about **$1.00** on $9.99,
-  leaving roughly **$8.99** before any tax Paddle must remit from the price.
-  Decide in Paddle whether $9.99 is tax-inclusive or tax-exclusive.
+- Price: **$14.99 one-time**, no subscription.
+- Paddle fee: **5% + $0.50 per transaction** → about **$1.25** on $14.99,
+  leaving roughly **$13.74** before any tax Paddle must remit from the price.
+  Decide in Paddle whether $14.99 is tax-inclusive or tax-exclusive.
 - Payouts: monthly, **minimum $100**, by wire transfer or Payoneer.
   Kuwait is a supported seller country; complete Paddle's identity and
   payout verification with your Kuwait details.
@@ -19,7 +19,7 @@ Paddle checkout inside the app.
 
 1. Create a Paddle Billing account (sandbox first: sandbox-vendors.paddle.com).
 2. Catalog → create product "Planora Studio Full" with a **one-time price
-   $9.99 USD**. Copy the price ID (`pri_…`).
+   $14.99 USD**. Copy the price ID (`pri_…`).
 3. Developer tools → Authentication → create a **client-side token**
    (`test_…` sandbox, `live_…` production).
 4. Checkout settings → add your app domain as an approved domain.

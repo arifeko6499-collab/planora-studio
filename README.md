@@ -2,7 +2,7 @@
 
 Bilingual (English / Bahasa Indonesia) digital planner generator, sold as
 **hosted app access** — buyers sign in with Google and unlock Full with a
-one-time $9.99 payment through Paddle. No source code is delivered to buyers.
+one-time $14.99 payment through Paddle. No source code is delivered to buyers.
 
 Design printable planners from 12 modules and 12 themes, preview every page,
 and export print-ready PDF plus fully editable Microsoft Word (.docx) files.

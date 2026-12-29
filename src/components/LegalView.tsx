@@ -26,7 +26,7 @@ const COPY = {
         heading: '3. Payments',
         body: [
           'Payments are processed by Paddle as merchant of record. Paddle handles checkout, applicable sales tax/VAT, invoices and payment receipts. ARVI STUDIO never sees or stores your card details.',
-          'Planora Studio Full costs $9.99 as a one-time payment. There is no subscription and no recurring charge.',
+          'Planora Studio Full costs $14.99 as a one-time payment. There is no subscription and no recurring charge.',
         ],
       },
       {
@@ -70,7 +70,7 @@ const COPY = {
         heading: '3. Pembayaran',
         body: [
           'Pembayaran diproses Paddle sebagai merchant of record. Paddle menangani checkout, pajak penjualan/VAT yang berlaku, invoice, dan bukti pembayaran. ARVI STUDIO tidak pernah melihat atau menyimpan data kartumu.',
-          'Planora Studio Full berharga $9.99 sekali bayar. Tidak ada langganan dan tidak ada tagihan berulang.',
+          'Planora Studio Full berharga $14.99 sekali bayar. Tidak ada langganan dan tidak ada tagihan berulang.',
         ],
       },
       {

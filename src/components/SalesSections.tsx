@@ -32,9 +32,9 @@ const COPY = {
       'Access linked to your Google account, usable on your devices',
     ],
     priceKicker: 'Pricing',
-    priceTitle: '$9.99 once. No subscription, ever.',
+    priceTitle: '$14.99 once. No subscription, ever.',
     priceBody:
-      'Start free with 3 modules. Unlock Full with a single $9.99 payment through Paddle, our merchant of record, which handles checkout and applicable taxes. Access activates automatically on your Google account as soon as Paddle confirms payment.',
+      'Start free with 3 modules. Unlock Full with a single $14.99 payment through Paddle, our merchant of record, which handles checkout and applicable taxes. Access activates automatically on your Google account as soon as Paddle confirms payment.',
     guaranteeTitle: '14-day money-back guarantee',
     guaranteeBody:
       'If Planora Studio does not work as described, contact us within 14 days of purchase and we will refund you through Paddle. Files you already exported stay yours.',
@@ -46,7 +46,7 @@ const COPY = {
       },
       {
         q: 'Is it really one-time?',
-        a: 'Yes. $9.99 once through Paddle. No subscription, no recurring charge, no per-export fees.',
+        a: 'Yes. $14.99 once through Paddle. No subscription, no recurring charge, no per-export fees.',
       },
       {
         q: 'How fast is access activated?',
@@ -61,7 +61,7 @@ const COPY = {
         a: 'Any modern browser. Sign in with the same Google account and your Full access follows you. Drafts are stored locally in each browser.',
       },
     ],
-    cta: 'Unlock Full — $9.99 once',
+    cta: 'Unlock Full — $14.99 once',
     ctaNote: 'Secure checkout by Paddle · Instant access · 14-day guarantee',
   },
   id: {
@@ -89,9 +89,9 @@ const COPY = {
       'Akses terhubung akun Google, bisa dipakai di perangkatmu',
     ],
     priceKicker: 'Harga',
-    priceTitle: '$9.99 sekali bayar. Tanpa langganan.',
+    priceTitle: '$14.99 sekali bayar. Tanpa langganan.',
     priceBody:
-      'Mulai gratis dengan 3 modul. Buka Full dengan satu pembayaran $9.99 lewat Paddle, merchant of record kami, yang menangani checkout dan pajak yang berlaku. Akses aktif otomatis di akun Google-mu begitu Paddle mengonfirmasi pembayaran.',
+      'Mulai gratis dengan 3 modul. Buka Full dengan satu pembayaran $14.99 lewat Paddle, merchant of record kami, yang menangani checkout dan pajak yang berlaku. Akses aktif otomatis di akun Google-mu begitu Paddle mengonfirmasi pembayaran.',
     guaranteeTitle: 'Garansi 14 hari uang kembali',
     guaranteeBody:
       'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi kami dalam 14 hari sejak pembelian dan kami refund lewat Paddle. File yang sudah diekspor tetap milikmu.',
@@ -103,7 +103,7 @@ const COPY = {
       },
       {
         q: 'Benar sekali bayar?',
-        a: 'Benar. $9.99 sekali lewat Paddle. Tanpa langganan, tanpa tagihan berulang, tanpa biaya per ekspor.',
+        a: 'Benar. $14.99 sekali lewat Paddle. Tanpa langganan, tanpa tagihan berulang, tanpa biaya per ekspor.',
       },
       {
         q: 'Seberapa cepat akses aktif?',
@@ -118,7 +118,7 @@ const COPY = {
         a: 'Browser modern apa pun. Masuk dengan akun Google yang sama dan akses Full mengikutimu. Draf tersimpan lokal di tiap browser.',
       },
     ],
-    cta: 'Buka Full — $9.99 sekali bayar',
+    cta: 'Buka Full — $14.99 sekali bayar',
     ctaNote: 'Checkout aman via Paddle · Akses instan · Garansi 14 hari',
   },
 } as const;
