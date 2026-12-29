@@ -12,7 +12,7 @@ and export print-ready PDF plus fully editable Microsoft Word (.docx) files.
 
 - 12 modules: daily, weekly, monthly, habits, budget, meals, fitness, study,
   wedding, content, gratitude, to-dos
-- 12 cover themes, custom accent color, background photo (Pro/Studio), shop logo (Studio)
+- 12 cover themes, custom accent color, background photo and brand colors (Pro/Studio), custom shop logo upload (Studio only; Pro has no logo upload)
 - English and Indonesian planner content, switchable per planner
 - A4, A5 and US Letter; portrait or landscape; Monday or Sunday week start
 - PDF and native Word (.docx) export; Pro/Studio exports have no watermark

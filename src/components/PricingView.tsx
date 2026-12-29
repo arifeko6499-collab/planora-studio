@@ -44,7 +44,7 @@ const COPY = {
     proFeatures: [
       'All 12 planner modules & unlimited bundles',
       'No watermark on PDF or Word exports',
-      'Custom background photo & brand colors',
+      'Custom background photo, brand colors & your own cover text (no custom logo upload)',
       'Local draft library & full export history',
       'Personal / creator use — no resale rights',
     ],
@@ -81,7 +81,7 @@ const COPY = {
       },
       {
         q: 'What is the difference between Pro and Studio Reseller?',
-        a: 'Pro unlocks all modules, watermark-free exports and custom background photos for your own personal or creator use. Studio Reseller adds the commercial license to sell the planners you export, plus clean white-label cover and footer formatting with your shop logo and handle.',
+        a: 'Pro unlocks all modules, watermark-free exports, custom background photos and brand colors for your own personal or creator use — without custom logo upload. Studio Reseller adds custom logo upload, the commercial license to sell the planners you export, plus clean white-label cover and footer formatting with your shop logo and handle.',
       },
       {
         q: 'Can I upgrade from Pro to Studio later?',
@@ -127,7 +127,7 @@ const COPY = {
     proFeatures: [
       '12 modul planner & bundle tanpa batas',
       'Tanpa watermark di ekspor PDF atau Word',
-      'Foto latar kustom & warna brand',
+      'Foto latar kustom, warna brand & teks sampul sendiri (tanpa upload logo kustom)',
       'Perpustakaan draf lokal & riwayat ekspor lengkap',
       'Pemakaian pribadi / kreator — tanpa hak jual ulang',
     ],
@@ -164,7 +164,7 @@ const COPY = {
       },
       {
         q: 'Apa beda Pro dan Studio Reseller?',
-        a: 'Pro membuka semua modul, ekspor tanpa watermark, dan foto latar kustom untuk pemakaian pribadi atau kreator. Studio Reseller menambahkan lisensi komersial untuk menjual planner hasil ekspor, plus format sampul dan footer white-label bersih dengan logo toko dan handle kamu.',
+        a: 'Pro membuka semua modul, ekspor tanpa watermark, foto latar kustom, dan warna brand untuk pemakaian pribadi atau kreator — tanpa upload logo kustom. Studio Reseller menambahkan upload logo kustom, lisensi komersial untuk menjual planner hasil ekspor, plus format sampul dan footer white-label bersih dengan logo toko dan handle kamu.',
       },
       {
         q: 'Bisakah upgrade dari Pro ke Studio nanti?',

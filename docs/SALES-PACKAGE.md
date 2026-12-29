@@ -6,7 +6,7 @@ Tanggal: 29 Desember 2026 · Penjual berbasis Kuwait · Pro $14.99 · Studio Res
 
 - Yang dijual adalah **akses aplikasi** Planora Studio, bukan file dan bukan source code.
 - Pembeli masuk dengan **akun Google**, membayar sekali lewat **Paddle** di dalam aplikasi, dan tier yang dibeli aktif otomatis sesudah webhook Paddle terverifikasi server. Beli Studio sesudah Pro = upgrade otomatis.
-- Gratis: 3 modul + kredit sudut. **Pro $14.99**: 12 modul, tanpa watermark, foto latar kustom, pemakaian pribadi/kreator **tanpa hak jual ulang**. **Studio Reseller $29.99**: semua isi Pro + hak komersial menjual planner hasil ekspor, white-label sampul/footer bersih dengan logo toko + handle, prioritas pembaruan template 2027+.
+- Gratis: 3 modul + kredit sudut. **Pro $14.99**: 12 modul, tanpa watermark, foto latar kustom, warna brand/teks sampul sendiri **tanpa upload logo kustom**, draf + riwayat, pemakaian pribadi/kreator **tanpa hak jual ulang**. **Studio Reseller $29.99**: semua isi Pro + **upload logo kustom**, hak komersial menjual planner hasil ekspor, white-label sampul/footer bersih dengan logo toko + handle, prioritas pembaruan template 2027+.
 - Landing penjualan bahasa Inggris utama (aplikasi tetap dwibahasa EN/ID): hook, masalah, solusi, contoh modul, perbandingan manual vs app, isi paket, harga sekali bayar, garansi 14 hari, FAQ, CTA lengket di mobile. **Tanpa testimoni** karena belum ada yang asli.
 - Satu jalur pembayaran global: Paddle. Tidak ada klaim QRIS/DANA/OVO dan tidak ada gateway lokal.
 
@@ -24,7 +24,7 @@ Stop spending weekends aligning grids in Word and Canva. Planora Studio is a hos
 
 Customize the title, year, paper size (A4, A5 or US Letter), orientation, fonts and background photo. Generate planner content in English or Indonesian, preview every page live, then download a print-ready PDF and a fully editable Microsoft Word (.docx) file.
 
-Start free with 3 modules. Unlock Pro with one $14.99 payment through Paddle: all 12 modules, no watermark, for personal and creator use. Selling your planners? Studio Reseller ($29.99 once) adds the commercial license to sell exported planners on Etsy, Gumroad and Lynk.id, clean white-label cover and footer formatting with your shop logo and handle, and priority template updates for 2027+. Access is linked to your Google account and activates automatically after payment.
+Start free with 3 modules. Unlock Pro with one $14.99 payment through Paddle: all 12 modules, no watermark, brand colors and your own cover text (no custom logo upload), for personal and creator use. Selling your planners? Studio Reseller ($29.99 once) adds custom logo upload and the commercial license to sell exported planners on Etsy, Gumroad and Lynk.id, clean white-label cover and footer formatting with your shop logo and handle, and priority template updates for 2027+. Access is linked to your Google account and activates automatically after payment.
 
 Please note: Planora Studio is app access, not a downloadable program or source code. Drafts are stored locally in your browser.
 
