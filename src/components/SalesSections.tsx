@@ -21,20 +21,20 @@ const COPY = {
     solutionBody:
       'Planora Studio is a hosted planner builder. Choose from 12 modules, apply one of 12 themes, set your paper size and language, preview every page live, then download a print-ready PDF and a fully editable Word (.docx) file. Your purchase is access to the app through your Google account — nothing to install, and no source code to manage.',
     includedKicker: "What's included",
-    includedTitle: 'Full access, one payment',
+    includedTitle: 'Pro and Studio Reseller, one payment each',
     included: [
       'All 12 planner modules: daily, weekly, monthly, habits, budget, meals, fitness, study, wedding, content, gratitude, to-dos',
-      '12 cover themes plus custom accent color, background photo and brand logo',
+      '12 cover themes plus custom accent color and background photo (Pro and Studio)',
       'English and Indonesian planner content, switchable per planner',
       'A4, A5 and US Letter, portrait or landscape, Monday or Sunday start',
       'Print-ready PDF and editable Microsoft Word (.docx) export, no watermark',
-      'Commercial license to sell the planners you export',
+      'Studio Reseller: commercial license to sell exported planners + white-label logo and handle',
       'Access linked to your Google account, usable on your devices',
     ],
     priceKicker: 'Pricing',
-    priceTitle: '$14.99 once. No subscription, ever.',
+    priceTitle: 'Pro $14.99 once. Studio Reseller $29.99 once.',
     priceBody:
-      'Start free with 3 modules. Unlock Full with a single $14.99 payment through Paddle, our merchant of record, which handles checkout and applicable taxes. Access activates automatically on your Google account as soon as Paddle confirms payment.',
+      'Start free with 3 modules. Unlock Pro ($14.99) for personal and creator use, or Studio Reseller ($29.99) for commercial rights and white-label branding. One payment through Paddle, our merchant of record; access activates automatically on your Google account as soon as Paddle confirms payment. No subscription, ever.',
     guaranteeTitle: '14-day money-back guarantee',
     guaranteeBody:
       'If Planora Studio does not work as described, contact us within 14 days of purchase and we will refund you through Paddle. Files you already exported stay yours.',
@@ -42,26 +42,26 @@ const COPY = {
     faqs: [
       {
         q: 'What exactly am I buying?',
-        a: 'Access to the hosted Planora Studio app with all Full features, linked to your Google account. You are not buying source code or a downloadable program.',
+        a: 'Access to the hosted Planora Studio app at the tier you buy (Pro or Studio Reseller), linked to your Google account. You are not buying source code or a downloadable program.',
       },
       {
         q: 'Is it really one-time?',
-        a: 'Yes. $14.99 once through Paddle. No subscription, no recurring charge, no per-export fees.',
+        a: 'Yes. Pro is $14.99 once and Studio Reseller is $29.99 once through Paddle. No subscription, no recurring charge, no per-export fees.',
       },
       {
         q: 'How fast is access activated?',
-        a: 'Automatically. Paddle confirms payment to our server by webhook and Full unlocks on your account, usually within seconds.',
+        a: 'Automatically. Paddle confirms payment to our server by webhook and the purchased tier unlocks on your account, usually within seconds.',
       },
       {
         q: 'Can I sell planners I create?',
-        a: 'Yes, the Full license covers selling your exported planners on marketplaces like Etsy and Gumroad. Reselling access to Planora itself is not allowed.',
+        a: 'Only with Studio Reseller ($29.99), which covers selling your exported planners on marketplaces like Etsy, Gumroad and Lynk.id. Pro is for personal and creator use without resale rights. Reselling access to Planora itself is never allowed.',
       },
       {
         q: 'Which devices can I use?',
-        a: 'Any modern browser. Sign in with the same Google account and your Full access follows you. Drafts are stored locally in each browser.',
+        a: 'Any modern browser. Sign in with the same Google account and your tier follows you. Drafts are stored locally in each browser.',
       },
     ],
-    cta: 'Unlock Full — $14.99 once',
+    cta: 'See Pro $14.99 · Studio $29.99',
     ctaNote: 'Secure checkout by Paddle · Instant access · 14-day guarantee',
   },
   id: {
@@ -78,20 +78,20 @@ const COPY = {
     solutionBody:
       'Planora Studio adalah pembuat planner berbasis web. Pilih 12 modul, terapkan 12 tema, atur kertas dan bahasa, pratinjau setiap halaman, lalu unduh PDF siap cetak dan file Word (.docx) yang bisa diedit penuh. Pembelianmu adalah akses aplikasi lewat akun Google — tanpa instalasi, tanpa mengurus source code.',
     includedKicker: 'Isi paket',
-    includedTitle: 'Akses Full, sekali bayar',
+    includedTitle: 'Pro dan Studio Reseller, masing-masing sekali bayar',
     included: [
       '12 modul planner: harian, mingguan, bulanan, kebiasaan, anggaran, makanan, kebugaran, belajar, pernikahan, konten, syukur, to-do',
-      '12 tema sampul plus warna aksen, foto latar, dan logo brand kustom',
+      '12 tema sampul plus warna aksen dan foto latar kustom (Pro dan Studio)',
       'Konten planner Inggris dan Indonesia, bisa diganti per planner',
       'A4, A5, US Letter, portrait atau landscape, awal minggu Senin atau Minggu',
       'Ekspor PDF siap cetak dan Word (.docx) yang bisa diedit, tanpa watermark',
-      'Lisensi komersial untuk menjual planner hasil ekspor',
+      'Studio Reseller: lisensi komersial menjual planner hasil ekspor + logo dan handle white-label',
       'Akses terhubung akun Google, bisa dipakai di perangkatmu',
     ],
     priceKicker: 'Harga',
-    priceTitle: '$14.99 sekali bayar. Tanpa langganan.',
+    priceTitle: 'Pro $14.99 sekali bayar. Studio Reseller $29.99 sekali bayar.',
     priceBody:
-      'Mulai gratis dengan 3 modul. Buka Full dengan satu pembayaran $14.99 lewat Paddle, merchant of record kami, yang menangani checkout dan pajak yang berlaku. Akses aktif otomatis di akun Google-mu begitu Paddle mengonfirmasi pembayaran.',
+      'Mulai gratis dengan 3 modul. Buka Pro ($14.99) untuk pemakaian pribadi dan kreator, atau Studio Reseller ($29.99) untuk hak komersial dan branding white-label. Satu pembayaran lewat Paddle, merchant of record kami; akses aktif otomatis di akun Google-mu begitu Paddle mengonfirmasi pembayaran. Tanpa langganan.',
     guaranteeTitle: 'Garansi 14 hari uang kembali',
     guaranteeBody:
       'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi kami dalam 14 hari sejak pembelian dan kami refund lewat Paddle. File yang sudah diekspor tetap milikmu.',
@@ -99,26 +99,26 @@ const COPY = {
     faqs: [
       {
         q: 'Sebenarnya saya membeli apa?',
-        a: 'Akses ke aplikasi Planora Studio dengan semua fitur Full, terhubung ke akun Google-mu. Kamu tidak membeli source code atau program unduhan.',
+        a: 'Akses ke aplikasi Planora Studio pada tier yang kamu beli (Pro atau Studio Reseller), terhubung ke akun Google-mu. Kamu tidak membeli source code atau program unduhan.',
       },
       {
         q: 'Benar sekali bayar?',
-        a: 'Benar. $14.99 sekali lewat Paddle. Tanpa langganan, tanpa tagihan berulang, tanpa biaya per ekspor.',
+        a: 'Benar. Pro $14.99 sekali dan Studio Reseller $29.99 sekali lewat Paddle. Tanpa langganan, tanpa tagihan berulang, tanpa biaya per ekspor.',
       },
       {
         q: 'Seberapa cepat akses aktif?',
-        a: 'Otomatis. Paddle mengonfirmasi pembayaran ke server kami lewat webhook dan Full terbuka di akunmu, biasanya dalam hitungan detik.',
+        a: 'Otomatis. Paddle mengonfirmasi pembayaran ke server kami lewat webhook dan tier yang dibeli terbuka di akunmu, biasanya dalam hitungan detik.',
       },
       {
         q: 'Bolehkah menjual planner buatan saya?',
-        a: 'Boleh, lisensi Full mencakup penjualan planner hasil ekspor di marketplace seperti Etsy dan Gumroad. Menjual ulang akses Planora tidak diizinkan.',
+        a: 'Hanya dengan Studio Reseller ($29.99), yang mencakup penjualan planner hasil ekspor di marketplace seperti Etsy, Gumroad, dan Lynk.id. Pro untuk pemakaian pribadi dan kreator tanpa hak jual ulang. Menjual ulang akses Planora tidak pernah diizinkan.',
       },
       {
         q: 'Perangkat apa saja yang bisa dipakai?',
-        a: 'Browser modern apa pun. Masuk dengan akun Google yang sama dan akses Full mengikutimu. Draf tersimpan lokal di tiap browser.',
+        a: 'Browser modern apa pun. Masuk dengan akun Google yang sama dan tier-mu mengikutimu. Draf tersimpan lokal di tiap browser.',
       },
     ],
-    cta: 'Buka Full — $14.99 sekali bayar',
+    cta: 'Lihat Pro $14.99 · Studio $29.99',
     ctaNote: 'Checkout aman via Paddle · Akses instan · Garansi 14 hari',
   },
 } as const;

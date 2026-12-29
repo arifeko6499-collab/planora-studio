@@ -1,8 +1,11 @@
+export type AccountTier = 'free' | 'pro' | 'studio';
+
 export interface AccountUser {
   id: string;
   email: string;
   name: string;
   picture: string | null;
+  tier: AccountTier;
   entitled: boolean;
   entitlementSource: string | null;
 }
@@ -51,18 +54,24 @@ export async function signOut(): Promise<void> {
   }
 }
 
-export async function demoUnlock(): Promise<AccountUser> {
-  const res = await postJson('/api/demo/unlock');
+export async function demoUnlock(tier: 'pro' | 'studio' = 'pro'): Promise<AccountUser> {
+  const res = await postJson('/api/demo/unlock', { tier });
   if (!res.ok) throw new Error('Demo unlock failed');
   const data = (await res.json()) as { user: AccountUser };
   return data.user;
 }
 
 
-export async function pollEntitled(attempts = 30, intervalMs = 2000): Promise<AccountUser | null> {
+const TIER_RANK: Record<AccountTier, number> = { free: 0, pro: 1, studio: 2 };
+
+export async function pollEntitled(
+  targetTier: 'pro' | 'studio' = 'pro',
+  attempts = 30,
+  intervalMs = 2000
+): Promise<AccountUser | null> {
   for (let i = 0; i < attempts; i++) {
     const user = await fetchMe();
-    if (user?.entitled) return user;
+    if (user && TIER_RANK[user.tier ?? 'free'] >= TIER_RANK[targetTier]) return user;
     await new Promise((r) => setTimeout(r, intervalMs));
   }
   return null;

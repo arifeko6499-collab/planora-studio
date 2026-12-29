@@ -47,18 +47,32 @@ export async function supabaseUpsertProfile({ googleSub, email, name, picture })
   return rows?.[0] ?? null;
 }
 
-export async function supabaseGetEntitlement(profileId) {
+const TIER_RANK = { free: 0, pro: 1, studio: 2 };
+
+/** Highest active tier ('free'|'pro'|'studio') for a profile. */
+export async function supabaseGetTier(profileId) {
   const rows = await rest(
-    `entitlements?profile_id=eq.${profileId}&product=eq.planora-studio-full&select=status`
+    `entitlements?profile_id=eq.${profileId}&status=eq.active&select=tier,product`
   );
-  return rows?.[0]?.status === 'active';
+  let tier = 'free';
+  for (const row of rows ?? []) {
+    // Legacy rows (product planora-studio-full, no tier) count as Pro.
+    const t = row.tier === 'studio' ? 'studio' : 'pro';
+    if (TIER_RANK[t] > TIER_RANK[tier]) tier = t;
+  }
+  return tier;
+}
+
+export async function supabaseGetEntitlement(profileId) {
+  return (await supabaseGetTier(profileId)) !== 'free';
 }
 
 /**
  * Record a verified Paddle purchase and grant entitlement.
  * Called only from the signature-verified webhook handler.
  */
-export async function supabaseGrantFromPaddle({ profileId, transactionId, eventId, amountUsd, rawEvent }) {
+export async function supabaseGrantFromPaddle({ profileId, transactionId, eventId, amountUsd, rawEvent, tier = 'pro', priceId = null }) {
+  const product = tier === 'studio' ? 'planora-studio-reseller' : 'planora-studio-pro';
   await rest('purchases?on_conflict=paddle_transaction_id', {
     method: 'POST',
     prefer: 'resolution=merge-duplicates',
@@ -68,6 +82,9 @@ export async function supabaseGrantFromPaddle({ profileId, transactionId, eventI
       paddle_event_id: eventId,
       amount_usd: amountUsd ?? null,
       status: 'completed',
+      product,
+      tier,
+      paddle_price_id: priceId,
       raw_event: rawEvent ?? null,
     },
   });
@@ -76,7 +93,8 @@ export async function supabaseGrantFromPaddle({ profileId, transactionId, eventI
     prefer: 'resolution=merge-duplicates',
     body: {
       profile_id: profileId,
-      product: 'planora-studio-full',
+      product,
+      tier,
       status: 'active',
       source: 'paddle',
       paddle_transaction_id: transactionId,

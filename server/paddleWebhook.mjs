@@ -32,25 +32,52 @@ export function verifyPaddleSignature(rawBody, signatureHeader, secret, toleranc
 }
 
 /**
- * Decide what a verified Paddle event means for Planora entitlements.
- * Returns { action: 'grant'|'revoke'|'ignore', activationId, transactionId }.
+ * Map a Paddle price ID to a Planora tier.
+ * priceIds: { pro: 'pri_…', studio: 'pri_…' } — a plain string is treated
+ * as the legacy single (Pro) price for backwards compatibility.
+ * Returns 'pro' | 'studio' | null (unknown price).
  */
-export function entitlementActionForEvent(event, expectedPriceId) {
+export function tierForPriceId(priceId, priceIds) {
+  if (!priceId) return null;
+  const map = typeof priceIds === 'string' ? { pro: priceIds } : priceIds ?? {};
+  if (map.studio && priceId === map.studio) return 'studio';
+  if (map.pro && priceId === map.pro) return 'pro';
+  return null;
+}
+
+/** Highest tier bought in a transaction's items, or null if none match. */
+export function tierForTransaction(data, priceIds) {
+  const map = typeof priceIds === 'string' ? { pro: priceIds } : priceIds ?? {};
+  if (!map.pro && !map.studio) return null;
+  let tier = null;
+  for (const item of data?.items ?? []) {
+    const t = tierForPriceId(item?.price?.id, map);
+    if (t === 'studio') return 'studio';
+    if (t === 'pro') tier = 'pro';
+  }
+  return tier;
+}
+
+/**
+ * Decide what a verified Paddle event means for Planora entitlements.
+ * Returns { action: 'grant'|'revoke'|'ignore', activationId, transactionId, tier }.
+ * Grant tier comes from the purchased price ID, never from client claims.
+ */
+export function entitlementActionForEvent(event, priceIds) {
   const type = event?.event_type;
   const data = event?.data ?? {};
 
   if (type === 'transaction.completed') {
     const activationId = data.custom_data?.activation_id;
-    if (!activationId || !/^[a-f0-9]{32}$/.test(activationId)) {
-      return { action: 'ignore', reason: 'missing activation_id' };
+    const userId = data.custom_data?.user_id;
+    if ((!activationId || !/^[a-f0-9]{32}$/.test(activationId)) && !userId) {
+      return { action: 'ignore', reason: 'missing activation_id and user_id' };
     }
-    if (expectedPriceId) {
-      const priceIds = (data.items ?? []).map((item) => item?.price?.id).filter(Boolean);
-      if (!priceIds.includes(expectedPriceId)) {
-        return { action: 'ignore', reason: 'unexpected price id' };
-      }
+    const tier = tierForTransaction(data, priceIds);
+    if (!tier) {
+      return { action: 'ignore', reason: 'unexpected price id' };
     }
-    return { action: 'grant', activationId, transactionId: data.id ?? null };
+    return { action: 'grant', activationId: activationId ?? null, userId: userId ?? null, transactionId: data.id ?? null, tier };
   }
 
   if (

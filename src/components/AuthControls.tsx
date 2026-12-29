@@ -51,8 +51,10 @@ export const AuthControls: React.FC<AuthControlsProps> = ({ locale, user, onUser
       <div className="text-xs text-[#5C5B57] dark:text-[#A1A09A]">
         {locale === 'id' ? 'Masuk sebagai' : 'Signed in as'}{' '}
         <span className="font-semibold text-[#141413] dark:text-[#F4F3EF]">{user.email}</span>
-        {user.entitled && (
-          <span className="ml-2 font-bold text-[#10B981]">Full</span>
+        {user.tier !== 'free' && (
+          <span className="ml-2 font-bold text-[#10B981]">
+            {user.tier === 'studio' ? 'Studio Reseller' : 'Pro'}
+          </span>
         )}
       </div>
     );

@@ -4,7 +4,8 @@ export type PaperSize = 'A4' | 'A5' | 'LETTER';
 export type Orientation = 'portrait' | 'landscape';
 export type StartDay = 'monday' | 'sunday';
 export type FontStyle = 'editorial' | 'modern' | 'classic';
-export type UserPlan = 'free' | 'studio';
+export type UserPlan = 'free' | 'pro' | 'studio';
+export type PaidTier = 'pro' | 'studio';
 export type AppView = 'landing' | 'studio' | 'pricing' | 'legal';
 
 export type PlannerModuleId =

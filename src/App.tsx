@@ -55,8 +55,8 @@ export default function App() {
   const [checkoutMessage, setCheckoutMessage] = useState<string | null>(null);
 
   const t = TRANSLATIONS[locale];
-  const entitled = user?.entitled === true;
-  const currentPlan = entitled ? ('studio' as const) : ('free' as const);
+  const currentPlan = user?.tier ?? 'free';
+  const entitled = currentPlan !== 'free';
   const pages = useMemo(() => buildPreviewPages(config), [config]);
 
   useEffect(() => {
@@ -166,7 +166,8 @@ export default function App() {
     fetchMe().then(setUser).catch(() => setUser(null));
   }, []);
 
-  const handleBuy = async () => {
+  const handleBuy = async (tier: 'pro' | 'studio') => {
+    const tierName = tier === 'studio' ? 'Studio Reseller' : 'Pro';
     setCheckoutMessage(null);
     if (!user) {
       setCheckoutMessage(
@@ -176,14 +177,15 @@ export default function App() {
       );
       return;
     }
-    if (!paddleConfig.configured) {
+    const tierConfigured = tier === 'studio' ? paddleConfig.studioConfigured : paddleConfig.proConfigured;
+    if (!tierConfigured) {
       if (paddleConfig.demoMode) {
         try {
-          setUser(await demoUnlock());
+          setUser(await demoUnlock(tier));
           setCheckoutMessage(
             locale === 'id'
-              ? 'Mode demo: Full terbuka untuk akun demo. Tidak ada pembayaran yang diambil.'
-              : 'Demo mode: Full is unlocked for the demo account. No payment was taken.'
+              ? `Mode demo: ${tierName} terbuka untuk akun demo. Tidak ada pembayaran yang diambil.`
+              : `Demo mode: ${tierName} is unlocked for the demo account. No payment was taken.`
           );
           setActiveView('studio');
         } catch {
@@ -196,18 +198,18 @@ export default function App() {
     try {
       onCheckoutCompleted(async () => {
         setCheckoutMessage(
-          locale === 'id'
-            ? 'Pembayaran diterima Paddle. Memverifikasi akses Full akunmu…'
-            : 'Payment received by Paddle. Verifying Full access for your account…'
+            locale === 'id'
+              ? `Pembayaran diterima Paddle. Memverifikasi akses ${tierName} akunmu…`
+              : `Payment received by Paddle. Verifying ${tierName} access for your account…`
         );
-        const confirmed = await pollEntitled();
+        const confirmed = await pollEntitled(tier);
         setCheckoutBusy(false);
         if (confirmed) {
           setUser(confirmed);
           setCheckoutMessage(
             locale === 'id'
-              ? 'Full aktif di akun Google-mu. Selamat membuat planner!'
-              : 'Full is active on your Google account. Happy planning!'
+              ? `${tierName} aktif di akun Google-mu. Selamat membuat planner!`
+              : `${tierName} is active on your Google account. Happy planning!`
           );
           setActiveView('studio');
         } else {
@@ -218,7 +220,7 @@ export default function App() {
           );
         }
       });
-      await openPaddleCheckout(user.id, user.email);
+      await openPaddleCheckout(user.id, user.email, tier);
       setCheckoutBusy(false);
     } catch {
       setCheckoutBusy(false);
@@ -251,6 +253,7 @@ export default function App() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           entitled={entitled}
+          tier={currentPlan}
           user={user}
           onUser={setUser}
           onSignOut={handleSignOut}
@@ -302,7 +305,7 @@ export default function App() {
             {activeView === 'pricing' && (
               <PricingView
                 locale={locale}
-                entitled={entitled}
+                tier={currentPlan}
                 user={user}
                 onUser={setUser}
                 checkoutBusy={checkoutBusy}
@@ -325,7 +328,7 @@ export default function App() {
           config={config}
           pages={pages}
           showWatermark={!entitled}
-          allowBranding={entitled}
+          allowBranding={currentPlan === 'studio'}
           onExportComplete={handleExportComplete}
         />
 

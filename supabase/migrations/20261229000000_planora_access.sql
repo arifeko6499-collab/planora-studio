@@ -1,5 +1,7 @@
 -- Planora Studio access schema (Supabase Postgres)
--- Buyers purchase app access; entitlement is written ONLY by the server
+-- Buyers purchase app access in tiers: Pro ($14.99 once, personal/creator
+-- use) and Studio Reseller ($29.99 once, commercial + white-label rights).
+-- Entitlement is written ONLY by the server
 -- (service role) from verified Paddle webhooks. Clients can read their own
 -- profile/entitlement/drafts and manage their own drafts — never grant access.
 
@@ -19,7 +21,9 @@ create table if not exists public.profiles (
 create table if not exists public.entitlements (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references public.profiles (id) on delete cascade,
-  product text not null default 'planora-studio-full',
+  product text not null default 'planora-studio-pro'
+    check (product in ('planora-studio-pro', 'planora-studio-reseller')),
+  tier text not null default 'pro' check (tier in ('pro', 'studio')),
   status text not null default 'active' check (status in ('active', 'revoked')),
   source text not null default 'paddle',
   paddle_transaction_id text,
@@ -33,7 +37,9 @@ create table if not exists public.purchases (
   profile_id uuid references public.profiles (id) on delete set null,
   paddle_transaction_id text unique,
   paddle_event_id text unique,
-  product text not null default 'planora-studio-full',
+  product text not null default 'planora-studio-pro',
+  tier text not null default 'pro' check (tier in ('pro', 'studio')),
+  paddle_price_id text,
   amount_usd numeric(10, 2),
   currency text default 'USD',
   status text not null default 'completed',
@@ -113,3 +119,20 @@ create policy "drafts delete own" on public.planner_drafts
   for delete using (profile_id = public.current_profile_id());
 
 -- webhook_events: no client policies at all (service role only).
+
+-- Highest active tier for the signed-in user ('free' when none).
+create or replace function public.current_tier()
+returns text
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select case
+    when bool_or(tier = 'studio') then 'studio'
+    when bool_or(tier = 'pro') then 'pro'
+    else 'free'
+  end
+  from public.entitlements
+  where profile_id = public.current_profile_id() and status = 'active'
+$$;

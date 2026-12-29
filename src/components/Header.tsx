@@ -26,6 +26,7 @@ interface HeaderProps {
   activeView: AppView;
   onNavigate: (view: AppView) => void;
   entitled: boolean;
+  tier: 'free' | 'pro' | 'studio';
   user: AccountUser | null;
   onUser: (user: AccountUser) => void;
   onSignOut: () => void;
@@ -45,6 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
   activeView,
   onNavigate,
   entitled,
+  tier,
   user,
   onUser,
   onSignOut,
@@ -75,7 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'pricing', label: t.nav.pricing, icon: <CreditCard className="w-4 h-4" /> },
   ];
 
-  const planLabel = entitled ? 'Full' : locale === 'id' ? 'Gratis' : 'Free';
+  const planLabel = tier === 'studio' ? 'Studio Reseller' : tier === 'pro' ? 'Pro' : locale === 'id' ? 'Gratis' : 'Free';
   const libraryLabel = locale === 'id' ? 'Perpustakaan' : 'Library';
 
   return (
@@ -218,7 +220,7 @@ export const Header: React.FC<HeaderProps> = ({
                             Planora {planLabel}
                           </div>
                         </div>
-                        {!entitled && (
+                        {tier !== 'studio' && (
                           <button
                             type="button"
                             onClick={() => {
@@ -227,7 +229,7 @@ export const Header: React.FC<HeaderProps> = ({
                             }}
                             className="px-2.5 py-1.5 rounded-lg bg-[#5B5FEF] text-white text-[11px] font-semibold hover:bg-[#4B4FD8] whitespace-nowrap shrink-0 cursor-pointer"
                           >
-                            {locale === 'id' ? 'Buka Full' : 'Unlock Full'}
+                            {tier === 'pro' ? (locale === 'id' ? 'Upgrade Studio' : 'Upgrade to Studio') : locale === 'id' ? 'Buka Pro' : 'Unlock Pro'}
                           </button>
                         )}
                       </div>

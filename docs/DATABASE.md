@@ -5,17 +5,20 @@ Customer data lives in Supabase Postgres:
 | Table | Contents | Who writes |
 | --- | --- | --- |
 | `profiles` | Google account profile (email, name, avatar) | server (service role) on login |
-| `entitlements` | Full access status per profile | **only** the Paddle webhook via service role |
-| `purchases` | Paddle transactions + raw webhook event | **only** the Paddle webhook via service role |
+| `entitlements` | Tier (`pro`/`studio`) access status per profile, one row per tier product | **only** the Paddle webhook via service role |
+| `purchases` | Paddle transactions with tier + price ID + raw webhook event | **only** the Paddle webhook via service role |
 | `planner_drafts` | Saved planner configurations | owner (RLS) or server |
 | `webhook_events` | Processed Paddle event IDs (idempotency) | server only |
 
 Schema and Row Level Security policies:
-`supabase/migrations/20261229000000_planora_access.sql`
+`supabase/migrations/20261229000000_planora_access.sql` (fresh installs,
+includes tiers) and `20261229010000_planora_tiers.sql` (upgrade for
+databases created before Studio Reseller; legacy Full rows become Pro).
+`public.current_tier()` returns the signed-in user's highest active tier.
 
 RLS rules in short:
 
-- Signed-in users can read their own profile, entitlement, and purchases.
+- Signed-in users can read their own profile, entitlements, and purchases.
 - Users can create/read/update/delete **only their own** planner drafts.
 - There is **no client insert/update policy** on `entitlements` or
   `purchases`: a browser can never grant itself paid access. Only the

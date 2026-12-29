@@ -1,8 +1,9 @@
 # Planora Studio
 
 Bilingual (English / Bahasa Indonesia) digital planner generator, sold as
-**hosted app access** — buyers sign in with Google and unlock Full with a
-one-time $14.99 payment through Paddle. No source code is delivered to buyers.
+**hosted app access** — buyers sign in with Google and unlock Pro ($14.99
+once, personal/creator use) or Studio Reseller ($29.99 once, commercial
+rights + white-label branding) through Paddle. No source code is delivered.
 
 Design printable planners from 12 modules and 12 themes, preview every page,
 and export print-ready PDF plus fully editable Microsoft Word (.docx) files.
@@ -11,11 +12,11 @@ and export print-ready PDF plus fully editable Microsoft Word (.docx) files.
 
 - 12 modules: daily, weekly, monthly, habits, budget, meals, fitness, study,
   wedding, content, gratitude, to-dos
-- 12 cover themes, custom accent color, background photo, brand logo
+- 12 cover themes, custom accent color, background photo (Pro/Studio), shop logo (Studio)
 - English and Indonesian planner content, switchable per planner
 - A4, A5 and US Letter; portrait or landscape; Monday or Sunday week start
-- PDF and native Word (.docx) export; Full exports have no watermark
-- Free builder (3 modules, corner credit) and one-time Full unlock
+- PDF and native Word (.docx) export; Pro/Studio exports have no watermark
+- Free builder (3 modules, corner credit), Pro and Studio Reseller one-time tiers
 - Google sign-in; entitlement verified server-side from Paddle webhooks
 - Drafts and download history stored locally in the browser
 - Installable PWA, dark mode, mobile layout
@@ -42,10 +43,11 @@ Copy `.env.example` and fill in your own values. Never commit real secrets.
 | `GOOGLE_CLIENT_ID` | server | verify Google ID tokens |
 | `PLANORA_SESSION_SECRET` | server | sign session cookies |
 | `VITE_PADDLE_CLIENT_TOKEN` | browser build | Paddle.js client token (`test_…`/`live_…`) |
-| `VITE_PADDLE_PRICE_ID` | browser build | one-time Full price (`pri_…`) |
+| `VITE_PADDLE_PRO_PRICE_ID` | browser build | Pro $14.99 one-time price (`pri_…`) |
+| `VITE_PADDLE_STUDIO_PRICE_ID` | browser build | Studio Reseller $29.99 one-time price (`pri_…`) |
 | `VITE_PADDLE_ENVIRONMENT` | browser build | `sandbox` or `production` |
 | `PADDLE_WEBHOOK_SECRET` | server | verify Paddle webhooks (`pdl_ntfset_…`) |
-| `PADDLE_PRICE_ID` | server | guard: only this price grants access |
+| `PADDLE_PRO_PRICE_ID` / `PADDLE_STUDIO_PRICE_ID` | server | guard: only these prices grant their tier (`PADDLE_PRICE_ID` = legacy Pro alias) |
 | `PLANORA_DEMO` / `VITE_PLANORA_DEMO` | both | demo mode for testing only |
 | `PORT`, `PLANORA_DATA_DIR` | server | listen port, entitlement store |
 
@@ -62,5 +64,6 @@ npm run test:export  # real 15-page PDF/DOCX export, EN + ID, into examples/
 
 ## License for buyers
 
-Full buyers may sell planners they export. They may not resell or share
-access to Planora Studio itself. See the in-app legal page.
+Studio Reseller buyers may sell planners they export; Pro is personal/
+creator use without resale rights. Nobody may resell or share access to
+Planora Studio itself. See the in-app legal page.

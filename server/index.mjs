@@ -4,11 +4,12 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OAuth2Client } from 'google-auth-library';
-import { entitlementActionForEvent, verifyPaddleSignature } from './paddleWebhook.mjs';
+import { entitlementActionForEvent, tierForTransaction, verifyPaddleSignature } from './paddleWebhook.mjs';
+import { exportGate, maxTier, normalizeTier, tierFromPurchases } from './tiers.mjs';
 import {
   supabaseConfigured,
   supabaseDeleteDraft,
-  supabaseGetEntitlement,
+  supabaseGetTier,
   supabaseGrantFromPaddle,
   supabaseListDrafts,
   supabaseRevokeByTransaction,
@@ -29,7 +30,9 @@ import {
  *   PLANORA_SESSION_SECRET      long random string signing session cookies
  *   PLANORA_DEMO=true           enables demo login + demo unlock (testing only)
  *   PADDLE_WEBHOOK_SECRET       pdl_ntfset_… notification destination secret
- *   PADDLE_PRICE_ID             pri_… guard for Paddle grants
+ *   PADDLE_PRO_PRICE_ID         pri_… Pro $14.99 one-time price
+ *   PADDLE_STUDIO_PRICE_ID      pri_… Studio Reseller $29.99 one-time price
+ *   PADDLE_PRICE_ID             legacy alias for the Pro price
  */
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -42,7 +45,10 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID || '';
 const sessionSecret =
   process.env.PLANORA_SESSION_SECRET || (demoMode ? 'planora-demo-session-secret' : '');
 const paddleSecret = process.env.PADDLE_WEBHOOK_SECRET || '';
-const paddlePriceId = process.env.PADDLE_PRICE_ID || '';
+const paddlePriceIds = {
+  pro: process.env.PADDLE_PRO_PRICE_ID || process.env.PADDLE_PRICE_ID || '',
+  studio: process.env.PADDLE_STUDIO_PRICE_ID || '',
+};
 
 mkdirSync(dataDir, { recursive: true });
 
@@ -103,26 +109,83 @@ function setSessionCookie(res, userId) {
   );
 }
 
+function userTier(user) {
+  if (!user) return 'free';
+  const fromPurchases = tierFromPurchases(user.purchases);
+  if (fromPurchases !== 'free') return fromPurchases;
+  if (user.tier) return normalizeTier(user.tier);
+  return user.entitled === true ? 'pro' : 'free'; // legacy boolean = Pro
+}
+
 function publicUser(user) {
   if (!user) return null;
+  const tier = userTier(user);
   return {
     id: user.id,
     email: user.email,
     name: user.name,
     picture: user.picture ?? null,
-    entitled: user.entitled === true,
+    tier,
+    entitled: tier !== 'free',
     entitlementSource: user.entitlementSource ?? null,
   };
 }
 
-function grantUser(store, userId, source, transactionId) {
+/** Record a purchase and recompute tier; upgrading never downgrades. */
+function grantUser(store, userId, source, transactionId, tier = 'pro') {
   const user = store.users[userId];
   if (!user) return false;
-  user.entitled = true;
+  user.purchases = user.purchases ?? [];
+  const existing = transactionId
+    ? user.purchases.find((x) => x.transactionId === transactionId)
+    : null;
+  if (existing) {
+    existing.tier = maxTier(existing.tier, tier);
+    existing.status = 'active';
+  } else {
+    user.purchases.push({
+      transactionId: transactionId ?? null,
+      tier: normalizeTier(tier),
+      status: 'active',
+      source,
+      grantedAt: new Date().toISOString(),
+    });
+  }
+  user.tier = tierFromPurchases(user.purchases);
+  user.entitled = user.tier !== 'free';
   user.entitlementSource = source;
   user.transactionId = transactionId ?? user.transactionId ?? null;
   user.grantedAt = new Date().toISOString();
   return true;
+}
+
+/** Refund: revoke only that transaction's tier; other purchases stay. */
+function revokeTransaction(store, transactionId) {
+  for (const user of Object.values(store.users)) {
+    let touched = false;
+    for (const purchase of user.purchases ?? []) {
+      if (purchase.transactionId === transactionId && purchase.status === 'active') {
+        purchase.status = 'revoked';
+        touched = true;
+      }
+    }
+    if (user.transactionId === transactionId && !(user.purchases?.length)) {
+      user.entitled = false;
+      user.tier = 'free';
+      touched = true;
+    }
+    if (touched && user.purchases?.length) {
+      user.tier = tierFromPurchases(user.purchases);
+      user.entitled = user.tier !== 'free';
+    }
+  }
+  for (const record of Object.values(store.activations)) {
+    if (record.transactionId === transactionId) {
+      record.entitled = false;
+      record.tier = 'free';
+      record.status = 'revoked';
+    }
+  }
 }
 
 const app = express();
@@ -134,6 +197,8 @@ app.get('/api/health', (_req, res) => {
     demoMode,
     googleConfigured: Boolean(googleClientId),
     paddleWebhookConfigured: Boolean(paddleSecret),
+    paddleProPriceConfigured: Boolean(paddlePriceIds.pro),
+    paddleStudioPriceConfigured: Boolean(paddlePriceIds.studio),
     supabaseConfigured,
   });
 });
@@ -167,6 +232,8 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
       name: payload.name || payload.email,
       picture: payload.picture ?? null,
       entitled: existing.entitled === true,
+      tier: existing.tier ?? (existing.entitled === true ? 'pro' : 'free'),
+      purchases: existing.purchases ?? [],
       entitlementSource: existing.entitlementSource ?? null,
       lastLoginAt: new Date().toISOString(),
     };
@@ -180,7 +247,9 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
         });
         if (profile?.id) {
           store.users[id].supabaseProfileId = profile.id;
-          if (await supabaseGetEntitlement(profile.id)) {
+          const remoteTier = await supabaseGetTier(profile.id);
+          if (remoteTier !== 'free') {
+            store.users[id].tier = maxTier(store.users[id].tier, remoteTier);
             store.users[id].entitled = true;
             store.users[id].entitlementSource = 'paddle';
           }
@@ -208,6 +277,8 @@ app.post('/api/auth/demo', express.json({ limit: '16kb' }), (req, res) => {
     name: 'Demo User',
     picture: null,
     entitled: store.users[id]?.entitled === true,
+    tier: store.users[id]?.tier ?? (store.users[id]?.entitled === true ? 'pro' : 'free'),
+    purchases: store.users[id]?.purchases ?? [],
     entitlementSource: store.users[id]?.entitlementSource ?? null,
   };
   saveStore(store);
@@ -220,12 +291,13 @@ app.post('/api/auth/logout', (_req, res) => {
   res.json({ ok: true });
 });
 
-app.post('/api/demo/unlock', (req, res) => {
+app.post('/api/demo/unlock', express.json({ limit: '16kb' }), (req, res) => {
   if (!demoMode) return res.status(403).json({ error: 'Demo mode is off.' });
   const uid = readSession(req);
   if (!uid) return res.status(401).json({ error: 'Sign in first.' });
   const store = loadStore();
-  grantUser(store, uid, 'demo', null);
+  const tier = req.body?.tier === 'studio' ? 'studio' : 'pro';
+  grantUser(store, uid, 'demo', `demo-${tier}`, tier);
   saveStore(store);
   return res.json({ user: publicUser(store.users[uid]) });
 });
@@ -249,11 +321,13 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
     return res.json({ ok: true, duplicate: true });
   }
   const userId = event.data?.custom_data?.user_id;
-  const result = entitlementActionForEvent(event, paddlePriceId);
-  if (event.event_type === 'transaction.completed' && userId) {
-    const priceIds = (event.data.items ?? []).map((i) => i?.price?.id).filter(Boolean);
-    if (!paddlePriceId || priceIds.includes(paddlePriceId)) {
-      grantUser(store, userId, 'paddle', event.data.id ?? null);
+  const result = entitlementActionForEvent(event, paddlePriceIds);
+  if (event.event_type === 'transaction.completed' && result.action === 'grant') {
+    const tier = result.tier;
+    const priceId =
+      (event.data.items ?? []).map((i) => i?.price?.id).find((id) => id === paddlePriceIds[tier]) ?? null;
+    if (userId) {
+      grantUser(store, userId, 'paddle', event.data.id ?? null, tier);
       const profileId = store.users[userId]?.supabaseProfileId;
       if (supabaseConfigured && profileId) {
         try {
@@ -265,25 +339,25 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
               ? Number(event.data.details.totals.total) / 100
               : null,
             rawEvent: event,
+            tier,
+            priceId,
           });
         } catch (err) {
           console.error('Supabase grant failed:', err.message);
         }
       }
+    } else if (result.activationId) {
+      const prev = store.activations[result.activationId];
+      store.activations[result.activationId] = {
+        entitled: true,
+        tier: maxTier(prev?.status === 'active' ? prev.tier : 'free', tier),
+        status: 'active',
+        transactionId: result.transactionId,
+        grantedAt: new Date().toISOString(),
+      };
     }
-  } else if (result.action === 'grant') {
-    store.activations[result.activationId] = {
-      entitled: true,
-      transactionId: result.transactionId,
-      grantedAt: new Date().toISOString(),
-    };
   } else if (result.action === 'revoke' && result.transactionId) {
-    for (const user of Object.values(store.users)) {
-      if (user.transactionId === result.transactionId) user.entitled = false;
-    }
-    for (const record of Object.values(store.activations)) {
-      if (record.transactionId === result.transactionId) record.entitled = false;
-    }
+    revokeTransaction(store, result.transactionId);
     if (supabaseConfigured) {
       try {
         await supabaseRevokeByTransaction(result.transactionId);
@@ -303,7 +377,11 @@ app.get('/api/entitlement/:activationId', (req, res) => {
     return res.status(400).json({ entitled: false });
   }
   const store = loadStore();
-  return res.json({ entitled: store.activations[activationId]?.entitled === true });
+  const record = store.activations[activationId];
+  const tier = record?.status === 'active' || record?.entitled === true
+    ? normalizeTier(record.tier ?? 'pro')
+    : 'free';
+  return res.json({ entitled: tier !== 'free', tier });
 });
 
 
@@ -369,28 +447,29 @@ app.delete('/api/drafts/:id', async (req, res) => {
 });
 
 /**
- * Server-side export gate. Full (all modules, no watermark, branding) is
- * only generated for entitled accounts. Free exports are limited to the
- * 3 free modules with the corner credit. Custom photo/logo processing
- * happens in the browser, so configs using them return 422 and the client
- * falls back to local generation after checking /api/me.
+ * Server-side export gate by tier. Free: 3 modules + corner credit.
+ * Pro: all modules, no watermark, custom background photo, personal use.
+ * Studio Reseller: Pro plus white-label logo/handle (commercial rights).
+ * Custom photo/logo processing happens in the browser, so configs using
+ * them return 422 after the tier gate passes and the client generates
+ * locally with the tier confirmed via /api/me.
  */
 app.post('/api/export', express.json({ limit: '2mb' }), async (req, res) => {
   const uid = readSession(req);
   const store = loadStore();
   const user = uid ? store.users[uid] : null;
-  const entitled = user?.entitled === true;
+  const tier = userTier(user);
+  const entitled = tier !== 'free';
   const { config, format } = req.body ?? {};
   if (!config || !['PDF', 'DOCX'].includes(format)) {
     return res.status(400).json({ error: 'Invalid export request.' });
   }
   const FREE_MODULES = ['daily', 'weekly', 'habit'];
-  const modules = Array.isArray(config.selectedModules) ? config.selectedModules : [];
-  if (!entitled && modules.some((m) => !FREE_MODULES.includes(m))) {
-    return res.status(403).json({ error: 'Full access is required for these modules.' });
+  const gate = exportGate(tier, config, FREE_MODULES);
+  if (!gate.allowed) {
+    return res.status(gate.status).json({ error: gate.error, tier });
   }
   if (config.customBackground?.enabled || config.brandLogo?.dataUrl) {
-    if (!entitled) return res.status(403).json({ error: 'Full access is required for custom media.' });
     return res.status(422).json({ error: 'Custom media export runs in the browser.' });
   }
   try {
@@ -399,10 +478,10 @@ app.post('/api/export', express.json({ limit: '2mb' }), async (req, res) => {
     let blob;
     if (format === 'PDF') {
       const { exportPlannerToPdf } = await import('../src/utils/exportPdf.ts');
-      blob = await exportPlannerToPdf(config, pages, !entitled, undefined, entitled);
+      blob = await exportPlannerToPdf(config, pages, !entitled, undefined, tier === 'studio');
     } else {
       const { exportPlannerToDocx } = await import('../src/utils/exportDocx.ts');
-      blob = await exportPlannerToDocx(config, pages, !entitled, undefined, entitled);
+      blob = await exportPlannerToDocx(config, pages, !entitled, undefined, tier === 'studio');
     }
     const buffer = Buffer.from(await blob.arrayBuffer());
     res.setHeader(
