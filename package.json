@@ -5,12 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "build": "vite build && node scripts/build-server-export.mjs",
     "preview": "vite preview",
     "start": "node --import tsx server/index.mjs",
     "lint": "tsc --noEmit",
     "test": "node scripts/test-paddle-webhook.mjs",
-    "test:export": "tsx scripts/test-export.ts"
+    "test:export": "tsx scripts/test-export.ts",
+    "build:server": "node scripts/build-server-export.mjs",
+    "test:handler": "node scripts/test-handler.mjs && PLANORA_TEST_VERCEL=1 node scripts/test-handler.mjs"
   },
   "dependencies": {
     "@paddle/paddle-js": "^1.6.6",
@@ -43,5 +45,8 @@
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2"
   },
-  "description": "Bilingual digital planner generator: design printable planners and export PDF + editable Word (.docx). Pro $14.99 / Studio Reseller $29.99 one-time access via Paddle."
+  "description": "Bilingual digital planner generator: design printable planners and export PDF + editable Word (.docx). Pro $14.99 / Studio Reseller $29.99 one-time access via Paddle.",
+  "engines": {
+    "node": "20.x"
+  }
 }

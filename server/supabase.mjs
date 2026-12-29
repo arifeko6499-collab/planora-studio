@@ -63,6 +63,22 @@ export async function supabaseGetTier(profileId) {
   return tier;
 }
 
+export async function supabaseGetProfileByGoogleSub(googleSub) {
+  if (!googleSub) return null;
+  const rows = await rest(
+    `profiles?google_sub=eq.${encodeURIComponent(googleSub)}&select=id,email,display_name,avatar_url,google_sub&limit=1`
+  );
+  return rows?.[0] ?? null;
+}
+
+export async function supabaseGetProfileById(profileId) {
+  if (!profileId) return null;
+  const rows = await rest(
+    `profiles?id=eq.${encodeURIComponent(profileId)}&select=id,email,display_name,avatar_url,google_sub&limit=1`
+  );
+  return rows?.[0] ?? null;
+}
+
 export async function supabaseGetEntitlement(profileId) {
   return (await supabaseGetTier(profileId)) !== 'free';
 }

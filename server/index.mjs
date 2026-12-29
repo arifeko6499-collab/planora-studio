@@ -2,13 +2,15 @@ import express from 'express';
 import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { OAuth2Client } from 'google-auth-library';
 import { entitlementActionForEvent, tierForTransaction, verifyPaddleSignature } from './paddleWebhook.mjs';
 import { exportGate, maxTier, normalizeTier, tierFromPurchases } from './tiers.mjs';
 import {
   supabaseConfigured,
   supabaseDeleteDraft,
+  supabaseGetProfileByGoogleSub,
+  supabaseGetProfileById,
   supabaseGetTier,
   supabaseGrantFromPaddle,
   supabaseListDrafts,
@@ -45,14 +47,24 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID || '';
 const sessionSecret =
   process.env.PLANORA_SESSION_SECRET || (demoMode ? 'planora-demo-session-secret' : '');
 const paddleSecret = process.env.PADDLE_WEBHOOK_SECRET || '';
+const onVercel = process.env.VERCEL === '1' || Boolean(process.env.VERCEL_ENV);
+// On Vercel the filesystem is ephemeral/read-only: entitlement must live in
+// Supabase. The local JSON store is a local/demo fallback only.
+const supabaseRequired = onVercel;
 const paddlePriceIds = {
   pro: process.env.PADDLE_PRO_PRICE_ID || process.env.PADDLE_PRICE_ID || '',
   studio: process.env.PADDLE_STUDIO_PRICE_ID || '',
 };
 
-mkdirSync(dataDir, { recursive: true });
+if (!onVercel) {
+  try { mkdirSync(dataDir, { recursive: true }); } catch { /* store writes will surface errors */ }
+}
+
+const emptyStore = () => ({ users: {}, activations: {}, processedEvents: [] });
+let memoryStore = emptyStore();
 
 function loadStore() {
+  if (onVercel) return memoryStore;
   try {
     if (existsSync(storePath)) {
       const p = JSON.parse(readFileSync(storePath, 'utf8'));
@@ -65,18 +77,26 @@ function loadStore() {
   } catch (err) {
     console.error('Could not read store:', err.message);
   }
-  return { users: {}, activations: {}, processedEvents: [] };
+  return emptyStore();
 }
 
 function saveStore(store) {
+  if (onVercel) { memoryStore = store; return; }
   const tmp = `${storePath}.tmp`;
   writeFileSync(tmp, JSON.stringify(store, null, 2));
   renameSync(tmp, storePath);
 }
 
-function signSession(userId) {
+function signSession(user) {
+  const data = typeof user === 'string' ? { uid: user } : {
+    uid: user.id,
+    email: user.email ?? null,
+    name: user.name ?? null,
+    picture: user.picture ?? null,
+    profileId: user.supabaseProfileId ?? null,
+  };
   const payload = Buffer.from(
-    JSON.stringify({ uid: userId, exp: Date.now() + 30 * 24 * 3600 * 1000 })
+    JSON.stringify({ ...data, exp: Date.now() + 30 * 24 * 3600 * 1000 })
   ).toString('base64url');
   const sig = createHmac('sha256', sessionSecret).update(payload).digest('base64url');
   return `${payload}.${sig}`;
@@ -96,17 +116,78 @@ function readSession(req) {
   try {
     const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
     if (!data.uid || data.exp < Date.now()) return null;
-    return data.uid;
+    return data;
   } catch {
     return null;
   }
 }
 
-function setSessionCookie(res, userId) {
+function setSessionCookie(res, user) {
   res.setHeader(
     'Set-Cookie',
-    `planora_session=${encodeURIComponent(signSession(userId))}; HttpOnly; Path=/; Max-Age=${30 * 24 * 3600}; SameSite=Lax${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`
+    `planora_session=${encodeURIComponent(signSession(user))}; HttpOnly; Path=/; Max-Age=${30 * 24 * 3600}; SameSite=Lax${process.env.NODE_ENV === 'production' || onVercel ? '; Secure' : ''}`
   );
+}
+
+function sessionUid(req) {
+  return readSession(req)?.uid ?? null;
+}
+
+/**
+ * Resolve the signed-in user. Locally the JSON store is the source; on
+ * Vercel identity comes from the signed session cookie and tier/profile
+ * from Supabase, so cold starts lose nothing.
+ */
+async function resolveUser(req) {
+  const session = readSession(req);
+  if (!session) return null;
+  const store = loadStore();
+  const local = store.users[session.uid] ?? null;
+  const user = {
+    ...(local ?? {}),
+    id: session.uid,
+    email: local?.email ?? session.email ?? null,
+    name: local?.name ?? session.name ?? session.email ?? null,
+    picture: local?.picture ?? session.picture ?? null,
+    supabaseProfileId: local?.supabaseProfileId ?? session.profileId ?? null,
+    purchases: local?.purchases ?? [],
+    tier: local ? userTier(local) : 'free',
+    entitled: local ? userTier(local) !== 'free' : false,
+    entitlementSource: local?.entitlementSource ?? null,
+    drafts: local?.drafts ?? [],
+  };
+  if (supabaseConfigured && session.uid.startsWith('google:')) {
+    try {
+      let profile = user.supabaseProfileId
+        ? await supabaseGetProfileById(user.supabaseProfileId)
+        : null;
+      if (!profile) profile = await supabaseGetProfileByGoogleSub(session.uid.slice(7));
+      if (profile?.id) {
+        user.supabaseProfileId = profile.id;
+        user.email = user.email ?? profile.email;
+        user.name = user.name ?? profile.display_name;
+        user.picture = user.picture ?? profile.avatar_url ?? null;
+        const remoteTier = await supabaseGetTier(profile.id);
+        user.tier = maxTier(user.tier, remoteTier);
+        user.entitled = user.tier !== 'free';
+        if (remoteTier !== 'free') user.entitlementSource = 'paddle';
+      }
+    } catch (err) {
+      console.error('Supabase user resolve failed:', err.message);
+      if (onVercel) throw err;
+    }
+  }
+  return user;
+}
+
+function requireSupabaseOnVercel(res) {
+  if (supabaseRequired && !supabaseConfigured) {
+    res.status(503).json({
+      error: 'Supabase is not configured on the server. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY; local file storage is not available on Vercel.',
+    });
+    return true;
+  }
+  return false;
 }
 
 function userTier(user) {
@@ -200,16 +281,24 @@ app.get('/api/health', (_req, res) => {
     paddleProPriceConfigured: Boolean(paddlePriceIds.pro),
     paddleStudioPriceConfigured: Boolean(paddlePriceIds.studio),
     supabaseConfigured,
+    runtime: onVercel ? 'vercel' : 'local',
+    supabaseRequired,
+    demoMode: demoMode && !onVercel,
   });
 });
 
-app.get('/api/me', (req, res) => {
-  const uid = readSession(req);
-  const store = loadStore();
-  res.json({ user: uid ? publicUser(store.users[uid]) : null, demoMode });
+app.get('/api/me', async (req, res) => {
+  if (requireSupabaseOnVercel(res)) return;
+  try {
+    const user = await resolveUser(req);
+    return res.json({ user: user ? publicUser(user) : null, demoMode: demoMode && !onVercel });
+  } catch {
+    return res.status(503).json({ error: 'Account storage is unavailable.' });
+  }
 });
 
 app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) => {
+  if (requireSupabaseOnVercel(res)) return;
   if (!googleClientId || !sessionSecret) {
     return res.status(503).json({ error: 'Google sign-in is not configured on the server.' });
   }
@@ -256,10 +345,11 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
         }
       } catch (err) {
         console.error('Supabase profile sync failed:', err.message);
+        if (onVercel) return res.status(503).json({ error: 'Account storage is unavailable.' });
       }
     }
     saveStore(store);
-    setSessionCookie(res, id);
+    setSessionCookie(res, store.users[id]);
     return res.json({ user: publicUser(store.users[id]) });
   } catch {
     return res.status(401).json({ error: 'Google sign-in could not be verified.' });
@@ -267,7 +357,7 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
 });
 
 app.post('/api/auth/demo', express.json({ limit: '16kb' }), (req, res) => {
-  if (!demoMode) return res.status(403).json({ error: 'Demo mode is off.' });
+  if (!demoMode || onVercel) return res.status(403).json({ error: 'Demo mode is off.' });
   const store = loadStore();
   const id = 'demo:user';
   store.users[id] = {
@@ -282,7 +372,7 @@ app.post('/api/auth/demo', express.json({ limit: '16kb' }), (req, res) => {
     entitlementSource: store.users[id]?.entitlementSource ?? null,
   };
   saveStore(store);
-  setSessionCookie(res, id);
+  setSessionCookie(res, store.users[id]);
   return res.json({ user: publicUser(store.users[id]) });
 });
 
@@ -292,8 +382,8 @@ app.post('/api/auth/logout', (_req, res) => {
 });
 
 app.post('/api/demo/unlock', express.json({ limit: '16kb' }), (req, res) => {
-  if (!demoMode) return res.status(403).json({ error: 'Demo mode is off.' });
-  const uid = readSession(req);
+  if (!demoMode || onVercel) return res.status(403).json({ error: 'Demo mode is off.' });
+  const uid = sessionUid(req);
   if (!uid) return res.status(401).json({ error: 'Sign in first.' });
   const store = loadStore();
   const tier = req.body?.tier === 'studio' ? 'studio' : 'pro';
@@ -305,6 +395,7 @@ app.post('/api/demo/unlock', express.json({ limit: '16kb' }), (req, res) => {
 
 // --- Paddle webhook (global buyers) ---
 app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
+  if (requireSupabaseOnVercel(res)) return;
   if (!paddleSecret) return res.status(503).json({ error: 'Paddle webhook is not configured.' });
   const rawBody = req.body.toString('utf8');
   if (!verifyPaddleSignature(rawBody, req.get('Paddle-Signature'), paddleSecret)) {
@@ -328,7 +419,19 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
       (event.data.items ?? []).map((i) => i?.price?.id).find((id) => id === paddlePriceIds[tier]) ?? null;
     if (userId) {
       grantUser(store, userId, 'paddle', event.data.id ?? null, tier);
-      const profileId = store.users[userId]?.supabaseProfileId;
+      let profileId = store.users[userId]?.supabaseProfileId;
+      if (supabaseConfigured && !profileId && userId.startsWith('google:')) {
+        try {
+          profileId = (await supabaseGetProfileByGoogleSub(userId.slice(7)))?.id ?? null;
+        } catch (err) {
+          console.error('Supabase profile lookup failed:', err.message);
+          if (onVercel) return res.status(503).json({ error: 'Account storage is unavailable.' });
+        }
+      }
+      if (onVercel && !profileId) {
+        // Never ack a grant we cannot persist; Paddle will retry.
+        return res.status(503).json({ error: 'Buyer profile not found in Supabase.' });
+      }
       if (supabaseConfigured && profileId) {
         try {
           await supabaseGrantFromPaddle({
@@ -344,6 +447,7 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
           });
         } catch (err) {
           console.error('Supabase grant failed:', err.message);
+          if (onVercel) return res.status(503).json({ error: 'Account storage is unavailable.' });
         }
       }
     } else if (result.activationId) {
@@ -363,6 +467,7 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
         await supabaseRevokeByTransaction(result.transactionId);
       } catch (err) {
         console.error('Supabase revoke failed:', err.message);
+        if (onVercel) return res.status(503).json({ error: 'Account storage is unavailable.' });
       }
     }
   }
@@ -372,6 +477,7 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
 });
 
 app.get('/api/entitlement/:activationId', (req, res) => {
+  if (onVercel) return res.status(503).json({ entitled: false, error: 'Activation records require Supabase account entitlement on Vercel.' });
   const { activationId } = req.params;
   if (!/^[a-f0-9]{32}$/.test(activationId)) {
     return res.status(400).json({ entitled: false });
@@ -387,10 +493,12 @@ app.get('/api/entitlement/:activationId', (req, res) => {
 
 // Planner drafts: Supabase when configured, otherwise local store per user.
 app.get('/api/drafts', async (req, res) => {
-  const uid = readSession(req);
-  if (!uid) return res.status(401).json({ error: 'Sign in first.' });
+  if (requireSupabaseOnVercel(res)) return;
+  const user = await resolveUser(req).catch(() => null);
+  if (!user) return res.status(401).json({ error: 'Sign in first.' });
+  const uid = user.id;
   const store = loadStore();
-  const profileId = store.users[uid]?.supabaseProfileId;
+  const profileId = user.supabaseProfileId;
   if (supabaseConfigured && profileId) {
     try {
       const rows = await supabaseListDrafts(profileId);
@@ -404,16 +512,19 @@ app.get('/api/drafts', async (req, res) => {
       console.error('Supabase drafts failed:', err.message);
     }
   }
+  if (onVercel) return res.status(503).json({ error: 'Draft storage is unavailable.' });
   return res.json({ drafts: store.users[uid]?.drafts ?? [], storage: 'local' });
 });
 
 app.post('/api/drafts', express.json({ limit: '2mb' }), async (req, res) => {
-  const uid = readSession(req);
-  if (!uid) return res.status(401).json({ error: 'Sign in first.' });
+  if (requireSupabaseOnVercel(res)) return;
+  const user = await resolveUser(req).catch(() => null);
+  if (!user) return res.status(401).json({ error: 'Sign in first.' });
+  const uid = user.id;
   const { name, config, pageCount } = req.body ?? {};
   if (!name || !config) return res.status(400).json({ error: 'Invalid draft.' });
   const store = loadStore();
-  const profileId = store.users[uid]?.supabaseProfileId;
+  const profileId = user.supabaseProfileId;
   if (supabaseConfigured && profileId) {
     try {
       const row = await supabaseSaveDraft(profileId, { name, config, pageCount: pageCount ?? 0 });
@@ -422,6 +533,7 @@ app.post('/api/drafts', express.json({ limit: '2mb' }), async (req, res) => {
       console.error('Supabase draft save failed:', err.message);
     }
   }
+  if (onVercel) return res.status(503).json({ error: 'Draft storage is unavailable.' });
   const draft = { id: `draft_${Date.now()}`, name, config, pageCount: pageCount ?? 0, updatedAt: new Date().toISOString() };
   store.users[uid].drafts = [draft, ...(store.users[uid].drafts ?? [])].slice(0, 12);
   saveStore(store);
@@ -429,10 +541,12 @@ app.post('/api/drafts', express.json({ limit: '2mb' }), async (req, res) => {
 });
 
 app.delete('/api/drafts/:id', async (req, res) => {
-  const uid = readSession(req);
-  if (!uid) return res.status(401).json({ error: 'Sign in first.' });
+  if (requireSupabaseOnVercel(res)) return;
+  const user = await resolveUser(req).catch(() => null);
+  if (!user) return res.status(401).json({ error: 'Sign in first.' });
+  const uid = user.id;
   const store = loadStore();
-  const profileId = store.users[uid]?.supabaseProfileId;
+  const profileId = user.supabaseProfileId;
   if (supabaseConfigured && profileId) {
     try {
       await supabaseDeleteDraft(profileId, req.params.id);
@@ -441,6 +555,7 @@ app.delete('/api/drafts/:id', async (req, res) => {
       console.error('Supabase draft delete failed:', err.message);
     }
   }
+  if (onVercel) return res.status(503).json({ error: 'Draft storage is unavailable.' });
   store.users[uid].drafts = (store.users[uid].drafts ?? []).filter((d) => d.id !== req.params.id);
   saveStore(store);
   return res.json({ ok: true, storage: 'local' });
@@ -457,10 +572,9 @@ app.delete('/api/drafts/:id', async (req, res) => {
  * locally with the tier confirmed via /api/me.
  */
 app.post('/api/export', express.json({ limit: '2mb' }), async (req, res) => {
-  const uid = readSession(req);
-  const store = loadStore();
-  const user = uid ? store.users[uid] : null;
-  const tier = userTier(user);
+  if (requireSupabaseOnVercel(res)) return;
+  const user = await resolveUser(req).catch(() => null);
+  const tier = user ? userTier(user) : 'free';
   const entitled = tier !== 'free';
   const { config, format } = req.body ?? {};
   if (!config || !['PDF', 'DOCX'].includes(format)) {
@@ -475,16 +589,14 @@ app.post('/api/export', express.json({ limit: '2mb' }), async (req, res) => {
     return res.status(422).json({ error: 'Custom media export runs in the browser.' });
   }
   try {
-    const { buildPreviewPages } = await import('../src/utils/plannerBuilder.ts');
+    // Pre-bundled from src/utils by scripts/build-server-export.mjs so the
+    // same code runs under plain Node locally and in Vercel functions.
+    const { buildPreviewPages, exportPlannerToPdf, exportPlannerToDocx } =
+      await import('./exportBundle.mjs');
     const pages = buildPreviewPages(config);
-    let blob;
-    if (format === 'PDF') {
-      const { exportPlannerToPdf } = await import('../src/utils/exportPdf.ts');
-      blob = await exportPlannerToPdf(config, pages, !entitled, undefined, tier === 'studio');
-    } else {
-      const { exportPlannerToDocx } = await import('../src/utils/exportDocx.ts');
-      blob = await exportPlannerToDocx(config, pages, !entitled, undefined, tier === 'studio');
-    }
+    const blob = format === 'PDF'
+      ? await exportPlannerToPdf(config, pages, !entitled, undefined, tier === 'studio')
+      : await exportPlannerToDocx(config, pages, !entitled, undefined, tier === 'studio');
     const buffer = Buffer.from(await blob.arrayBuffer());
     res.setHeader(
       'Content-Type',
@@ -499,7 +611,9 @@ app.post('/api/export', express.json({ limit: '2mb' }), async (req, res) => {
   }
 });
 
-if (existsSync(distDir)) {
+// Locally Express also serves the built frontend. On Vercel the static
+// build is served by the platform and only /api/* reaches this app.
+if (!onVercel && existsSync(distDir)) {
   app.use(express.static(distDir));
   app.get('*', (req, res, next) => {
     if (req.path.startsWith('/api/')) return next();
@@ -507,11 +621,15 @@ if (existsSync(distDir)) {
   });
 }
 
-app.listen(port, () => {
-  console.log(`Planora Studio access server on http://localhost:${port}`);
-  console.log(
-    `Google: ${googleClientId ? 'configured' : 'NOT configured'} · Paddle webhook: ${paddleSecret ? 'configured' : 'NOT configured'} · Demo: ${demoMode ? 'ON' : 'off'}`
-  );
-});
+const runDirectly =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (runDirectly) {
+  app.listen(port, () => {
+    console.log(`Planora Studio access server on http://localhost:${port}`);
+    console.log(
+      `Google: ${googleClientId ? 'configured' : 'NOT configured'} · Paddle webhook: ${paddleSecret ? 'configured' : 'NOT configured'} · Demo: ${demoMode ? 'ON' : 'off'}`
+    );
+  });
+}
 
 export { app };
