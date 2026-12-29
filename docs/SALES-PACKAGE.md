@@ -45,11 +45,18 @@ Please note: Planora Studio is app access, not a downloadable program or source 
 - `npm run test:export`: PDF EN 141.583 byte, DOCX EN 16.524 byte, PDF ID 141.776 byte, DOCX ID 16.637 byte, masing-masing 15 halaman.
 - Uji server hidup (mode demo): login demo 200, ekspor modul Full saat gratis ditolak 403, ekspor gratis 200 PDF valid, webhook Paddle bertanda tangan memberi entitlement ke akun, ekspor Full DOCX 200 valid.
 
+## Database customer: Supabase
+
+- Postgres + Auth Google/email + Row Level Security. Tabel: `profiles`, `entitlements`, `purchases`, `planner_drafts`, `webhook_events` (skema di `supabase/migrations/`).
+- Entitlement hanya ditulis webhook Paddle lewat service role di server; klien tidak punya policy insert/update ke `entitlements`/`purchases`, jadi browser tidak bisa membuka akses sendiri.
+- Env: `SUPABASE_URL`, `SUPABASE_ANON_KEY` (publik), `SUPABASE_SERVICE_ROLE_KEY` (server saja). Tanpa Supabase, mode demo lokal JSON tetap jalan dan terlabel jelas.
+- Detail: `docs/DATABASE.md`.
+
 ## Menunggu akun/kunci Mas (belum bisa jualan sebelum ini)
 
 1. Akun Paddle Billing + verifikasi penjual Kuwait dan payout (wire/Payoneer).
 2. Produk + harga sekali bayar $9.99 di Paddle → `pri_…`, client token `live_…`, webhook destination + secret `pdl_ntfset_…`.
-3. Google OAuth web client ID untuk domain produksi.
+3. Google OAuth web client ID untuk domain produksi + proyek Supabase (jalankan migrasi SQL, aktifkan provider Google).
 4. Domain + hosting Node dengan HTTPS, environment variable produksi, demo mode mati.
 5. Uji sandbox sekali, lalu satu pembelian nyata + refund untuk verifikasi jalur live.
 

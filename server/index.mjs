@@ -5,6 +5,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { OAuth2Client } from 'google-auth-library';
 import { entitlementActionForEvent, verifyPaddleSignature } from './paddleWebhook.mjs';
+import {
+  supabaseConfigured,
+  supabaseDeleteDraft,
+  supabaseGetEntitlement,
+  supabaseGrantFromPaddle,
+  supabaseListDrafts,
+  supabaseRevokeByTransaction,
+  supabaseSaveDraft,
+  supabaseUpsertProfile,
+} from './supabase.mjs';
 
 /**
  * Planora Studio access server.
@@ -124,6 +134,7 @@ app.get('/api/health', (_req, res) => {
     demoMode,
     googleConfigured: Boolean(googleClientId),
     paddleWebhookConfigured: Boolean(paddleSecret),
+    supabaseConfigured,
   });
 });
 
@@ -159,6 +170,25 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
       entitlementSource: existing.entitlementSource ?? null,
       lastLoginAt: new Date().toISOString(),
     };
+    if (supabaseConfigured) {
+      try {
+        const profile = await supabaseUpsertProfile({
+          googleSub: payload.sub,
+          email: payload.email,
+          name: payload.name || payload.email,
+          picture: payload.picture ?? null,
+        });
+        if (profile?.id) {
+          store.users[id].supabaseProfileId = profile.id;
+          if (await supabaseGetEntitlement(profile.id)) {
+            store.users[id].entitled = true;
+            store.users[id].entitlementSource = 'paddle';
+          }
+        }
+      } catch (err) {
+        console.error('Supabase profile sync failed:', err.message);
+      }
+    }
     saveStore(store);
     setSessionCookie(res, id);
     return res.json({ user: publicUser(store.users[id]) });
@@ -202,7 +232,7 @@ app.post('/api/demo/unlock', (req, res) => {
 
 
 // --- Paddle webhook (global buyers) ---
-app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '1mb' }), (req, res) => {
+app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
   if (!paddleSecret) return res.status(503).json({ error: 'Paddle webhook is not configured.' });
   const rawBody = req.body.toString('utf8');
   if (!verifyPaddleSignature(rawBody, req.get('Paddle-Signature'), paddleSecret)) {
@@ -224,6 +254,22 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
     const priceIds = (event.data.items ?? []).map((i) => i?.price?.id).filter(Boolean);
     if (!paddlePriceId || priceIds.includes(paddlePriceId)) {
       grantUser(store, userId, 'paddle', event.data.id ?? null);
+      const profileId = store.users[userId]?.supabaseProfileId;
+      if (supabaseConfigured && profileId) {
+        try {
+          await supabaseGrantFromPaddle({
+            profileId,
+            transactionId: event.data.id ?? null,
+            eventId: event.event_id ?? null,
+            amountUsd: event.data.details?.totals?.total
+              ? Number(event.data.details.totals.total) / 100
+              : null,
+            rawEvent: event,
+          });
+        } catch (err) {
+          console.error('Supabase grant failed:', err.message);
+        }
+      }
     }
   } else if (result.action === 'grant') {
     store.activations[result.activationId] = {
@@ -237,6 +283,13 @@ app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '
     }
     for (const record of Object.values(store.activations)) {
       if (record.transactionId === result.transactionId) record.entitled = false;
+    }
+    if (supabaseConfigured) {
+      try {
+        await supabaseRevokeByTransaction(result.transactionId);
+      } catch (err) {
+        console.error('Supabase revoke failed:', err.message);
+      }
     }
   }
   if (event.event_id) store.processedEvents = [...store.processedEvents.slice(-999), event.event_id];
@@ -253,6 +306,67 @@ app.get('/api/entitlement/:activationId', (req, res) => {
   return res.json({ entitled: store.activations[activationId]?.entitled === true });
 });
 
+
+// Planner drafts: Supabase when configured, otherwise local store per user.
+app.get('/api/drafts', async (req, res) => {
+  const uid = readSession(req);
+  if (!uid) return res.status(401).json({ error: 'Sign in first.' });
+  const store = loadStore();
+  const profileId = store.users[uid]?.supabaseProfileId;
+  if (supabaseConfigured && profileId) {
+    try {
+      const rows = await supabaseListDrafts(profileId);
+      return res.json({
+        drafts: rows.map((r) => ({
+          id: r.id, name: r.name, config: r.config, pageCount: r.page_count, updatedAt: r.updated_at,
+        })),
+        storage: 'supabase',
+      });
+    } catch (err) {
+      console.error('Supabase drafts failed:', err.message);
+    }
+  }
+  return res.json({ drafts: store.users[uid]?.drafts ?? [], storage: 'local' });
+});
+
+app.post('/api/drafts', express.json({ limit: '2mb' }), async (req, res) => {
+  const uid = readSession(req);
+  if (!uid) return res.status(401).json({ error: 'Sign in first.' });
+  const { name, config, pageCount } = req.body ?? {};
+  if (!name || !config) return res.status(400).json({ error: 'Invalid draft.' });
+  const store = loadStore();
+  const profileId = store.users[uid]?.supabaseProfileId;
+  if (supabaseConfigured && profileId) {
+    try {
+      const row = await supabaseSaveDraft(profileId, { name, config, pageCount: pageCount ?? 0 });
+      return res.json({ draft: row, storage: 'supabase' });
+    } catch (err) {
+      console.error('Supabase draft save failed:', err.message);
+    }
+  }
+  const draft = { id: `draft_${Date.now()}`, name, config, pageCount: pageCount ?? 0, updatedAt: new Date().toISOString() };
+  store.users[uid].drafts = [draft, ...(store.users[uid].drafts ?? [])].slice(0, 12);
+  saveStore(store);
+  return res.json({ draft, storage: 'local' });
+});
+
+app.delete('/api/drafts/:id', async (req, res) => {
+  const uid = readSession(req);
+  if (!uid) return res.status(401).json({ error: 'Sign in first.' });
+  const store = loadStore();
+  const profileId = store.users[uid]?.supabaseProfileId;
+  if (supabaseConfigured && profileId) {
+    try {
+      await supabaseDeleteDraft(profileId, req.params.id);
+      return res.json({ ok: true, storage: 'supabase' });
+    } catch (err) {
+      console.error('Supabase draft delete failed:', err.message);
+    }
+  }
+  store.users[uid].drafts = (store.users[uid].drafts ?? []).filter((d) => d.id !== req.params.id);
+  saveStore(store);
+  return res.json({ ok: true, storage: 'local' });
+});
 
 /**
  * Server-side export gate. Full (all modules, no watermark, branding) is
