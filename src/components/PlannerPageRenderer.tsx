@@ -98,7 +98,9 @@ export const PlannerPageRenderer: React.FC<PlannerPageRendererProps> = ({
     ) : null;
 
   const renderBgLayer = (isCover: boolean) => {
-    if (!bg || !shouldShowBgOnPage(bg, isCover) || !bg.dataUrl) return null;
+    // Custom background photo is Studio Reseller only; an old draft opened
+    // on Free/Pro must not render it in preview.
+    if (!allowBranding || !bg || !shouldShowBgOnPage(bg, isCover) || !bg.dataUrl) return null;
     const isHeader = bg.placement === 'header';
     const opacity = (isCover ? bg.coverOpacity : bg.innerOpacity) / 100;
     const tintColor =

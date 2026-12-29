@@ -47,6 +47,10 @@ export const DesignMediaControls: React.FC<DesignMediaControlsProps> = ({
 
   const handleBgFile = async (file: File | undefined | null) => {
     if (!file) return;
+    if (!isStudioUnlocked) {
+      onRequestStudioUpgrade();
+      return;
+    }
     setBgError(null);
     const check = validateImageFile(file);
     if (check === 'type') {
@@ -88,6 +92,10 @@ export const DesignMediaControls: React.FC<DesignMediaControlsProps> = ({
   };
 
   const handleSelectRecent = async (entry: { name: string; dataUrl: string }) => {
+    if (!isStudioUnlocked) {
+      onRequestStudioUpgrade();
+      return;
+    }
     const colors = await extractDominantColors(entry.dataUrl, 5);
     onChangeConfig((prev) => ({
       ...prev,
@@ -171,10 +179,11 @@ export const DesignMediaControls: React.FC<DesignMediaControlsProps> = ({
       {/* 1. Custom Planner Background Photo Section */}
       <div>
         <div className="flex items-center justify-between gap-2 mb-1">
-          <div className="text-xs font-bold text-[#141413] dark:text-[#F4F3EF]">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-[#141413] dark:text-[#F4F3EF]">
             {m.bgTitle}
+            <span className="text-[11px] font-bold text-[#5B5FEF]">{m.logoStudioBadge}</span>
           </div>
-          {bg.dataUrl && (
+          {isStudioUnlocked && bg.dataUrl && (
             <button
               type="button"
               onClick={handleRemoveBg}
@@ -189,6 +198,28 @@ export const DesignMediaControls: React.FC<DesignMediaControlsProps> = ({
           {m.sectionHint}
         </p>
 
+        {!isStudioUnlocked ? (
+          <div className="p-3.5 rounded-2xl border-[1.5px] border-[#1C1C1A]/20 dark:border-[#353531] bg-[#F6F5F0] dark:bg-[#1A1A18]">
+            <div className="flex items-start gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#FACC15]/25 text-[#141413] dark:text-[#FDE047] flex items-center justify-center shrink-0">
+                <Lock className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11.5px] text-[#5C5B57] dark:text-[#A6A59E] leading-snug">
+                  {m.bgLockedDesc}
+                </p>
+                <button
+                  type="button"
+                  onClick={onRequestStudioUpgrade}
+                  className="mt-2.5 px-3 py-1.5 rounded-lg btn-tactile-primary text-[11px] font-bold cursor-pointer"
+                >
+                  {m.unlockStudioBtn}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : (
+        <>
         {/* Clean Toggle: Preset Theme vs Custom Photo */}
         <div className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#F0EFEA] dark:bg-[#1E1E1C] mb-3">
           <button
@@ -562,6 +593,8 @@ export const DesignMediaControls: React.FC<DesignMediaControlsProps> = ({
               )}
             </button>
           </div>
+        )}
+        </>
         )}
       </div>
 

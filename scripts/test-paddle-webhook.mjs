@@ -124,7 +124,8 @@ assert.equal(exportGate('free', logoConfig, FREE).allowed, false, 'free blocked 
 assert.equal(exportGate('pro', logoConfig, FREE).allowed, false, 'pro blocked from white-label');
 assert.equal(exportGate('studio', logoConfig, FREE).allowed, true, 'studio allowed white-label');
 assert.equal(exportGate('free', bgConfig, FREE).allowed, false, 'free blocked from custom background');
-assert.equal(exportGate('pro', bgConfig, FREE).allowed, true, 'pro allowed custom background');
+assert.equal(exportGate('pro', bgConfig, FREE).allowed, false, 'pro blocked from custom background');
+assert.equal(exportGate('studio', bgConfig, FREE).allowed, true, 'studio allowed custom background');
 assert.equal(exportGate('free', { selectedModules: ['daily'] }, FREE).allowed, true, 'free allowed free modules');
 
-console.log('Paddle webhook + tier tests passed (28 assertions).');
+console.log('Paddle webhook + tier tests passed (29 assertions).');

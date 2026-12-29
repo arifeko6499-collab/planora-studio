@@ -448,8 +448,10 @@ app.delete('/api/drafts/:id', async (req, res) => {
 
 /**
  * Server-side export gate by tier. Free: 3 modules + corner credit.
- * Pro: all modules, no watermark, custom background photo, personal use.
- * Studio Reseller: Pro plus white-label logo/handle (commercial rights).
+ * Pro: all modules, no watermark, built-in themes/brand colors, personal
+ * use (no custom logo, no custom background photo).
+ * Studio Reseller: Pro plus custom logo/background photo, white-label
+ * logo/handle and commercial rights.
  * Custom photo/logo processing happens in the browser, so configs using
  * them return 422 after the tier gate passes and the client generates
  * locally with the tier confirmed via /api/me.

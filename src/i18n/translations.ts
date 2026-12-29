@@ -249,6 +249,7 @@ export interface TranslationDict {
       modePreset: string;
       modePhoto: string;
       bgTitle: string;
+      bgLockedDesc: string;
       bgDropTitle: string;
       bgDropSub: string;
       bgErrorType: string;
@@ -508,6 +509,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         modePreset: 'Preset Theme',
         modePhoto: 'Custom Photo',
         bgTitle: 'Custom planner background photo',
+        bgLockedDesc: 'Studio Reseller adds your own gallery photo as the planner background, with placement, opacity and blur controls. Pro uses the 12 built-in themes and brand colors.',
         bgDropTitle: 'Drop PNG, JPG, or WebP here',
         bgDropSub: 'Or click to browse · Max 10MB · Processed locally',
         bgErrorType: 'Please upload a PNG, JPG, or WebP image.',
@@ -938,6 +940,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         modePreset: 'Tema Preset',
         modePhoto: 'Foto Kustom',
         bgTitle: 'Foto latar halaman planner',
+        bgLockedDesc: 'Studio Reseller menambahkan foto dari galerimu sendiri sebagai latar planner, dengan kontrol penempatan, opasitas, dan blur. Pro memakai 12 tema bawaan dan warna brand.',
         bgDropTitle: 'Seret PNG, JPG, atau WebP ke sini',
         bgDropSub: 'Atau klik untuk memilih · Maks 10MB · Proses lokal',
         bgErrorType: 'Format harus berupa gambar PNG, JPG, atau WebP.',

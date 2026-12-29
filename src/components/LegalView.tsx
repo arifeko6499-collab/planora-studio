@@ -9,8 +9,8 @@ const COPY = {
       {
         heading: '1. License',
         body: [
-          'Pro ($14.99 one-time) unlocks all planner modules, watermark-free exports and custom background photos for your personal and creator use. Pro does not include custom logo upload, commercial resale rights, or white-label branding.',
-          'Studio Reseller ($29.99 one-time) includes everything in Pro plus a commercial license: you may sell the planner files you export with Planora Studio, including on Etsy, Gumroad and Lynk.id, with clean white-label cover and footer formatting using your shop logo and handle. Priority template updates for 2027+ are included.',
+          'Pro ($14.99 one-time) unlocks all planner modules, watermark-free exports, the 12 built-in themes and brand colors for your personal and creator use. Pro does not include custom logo upload, custom background photos, commercial resale rights, or white-label branding.',
+          'Studio Reseller ($29.99 one-time) includes everything in Pro plus custom logo upload, custom gallery background photos, and a commercial license: you may sell the planner files you export with Planora Studio, including on Etsy, Gumroad and Lynk.id, with clean white-label cover and footer formatting using your shop logo and handle. Priority template updates for 2027+ are included.',
           'Free and Pro exports may not be sold or redistributed commercially. No tier allows reselling, sharing, sublicensing, or redistributing the Planora Studio application itself or access to paid features.',
         ],
       },
@@ -53,8 +53,8 @@ const COPY = {
       {
         heading: '1. Lisensi',
         body: [
-          'Pro ($14.99 sekali bayar) membuka semua modul planner, ekspor tanpa watermark, dan foto latar kustom untuk pemakaian pribadi dan kreator. Pro tidak termasuk upload logo kustom, hak jual ulang komersial, atau branding white-label.',
-          'Studio Reseller ($29.99 sekali bayar) mencakup semua isi Pro plus lisensi komersial: kamu boleh menjual file planner yang kamu ekspor dengan Planora Studio, termasuk di Etsy, Gumroad, dan Lynk.id, dengan format sampul dan footer white-label bersih memakai logo toko dan handle kamu. Prioritas pembaruan template 2027+ termasuk.',
+          'Pro ($14.99 sekali bayar) membuka semua modul planner, ekspor tanpa watermark, 12 tema bawaan, dan warna brand untuk pemakaian pribadi dan kreator. Pro tidak termasuk upload logo kustom, foto latar kustom, hak jual ulang komersial, atau branding white-label.',
+          'Studio Reseller ($29.99 sekali bayar) mencakup semua isi Pro plus upload logo kustom, foto latar kustom dari galeri, dan lisensi komersial: kamu boleh menjual file planner yang kamu ekspor dengan Planora Studio, termasuk di Etsy, Gumroad, dan Lynk.id, dengan format sampul dan footer white-label bersih memakai logo toko dan handle kamu. Prioritas pembaruan template 2027+ termasuk.',
           'Ekspor Gratis dan Pro tidak boleh dijual atau didistribusikan secara komersial. Tier mana pun tidak mengizinkan menjual ulang, membagikan, mensublisensikan, atau mendistribusikan aplikasi Planora Studio itu sendiri atau akses fitur berbayar.',
         ],
       },

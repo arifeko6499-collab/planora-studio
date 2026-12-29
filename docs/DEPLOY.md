@@ -34,6 +34,6 @@ holds that).
 ## Notes
 
 - Drafts/history are browser-local by design; there is no cloud sync.
-- Custom photo (Pro/Studio) and white-label logo (Studio only) exports are
+- Custom background photo and white-label logo (both Studio only) exports are
   generated in the browser after the server confirms the tier via `/api/me`;
   standard exports are generated and gated on the server via `/api/export`.

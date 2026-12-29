@@ -115,10 +115,12 @@ export async function exportPlannerToDocx(
   const coverBgPxH = isHeaderBg ? Math.round(pxH * 0.34) : pxH;
   const innerBgPxH = isHeaderBg ? Math.round(pxH * 0.14) : pxH;
 
-  const coverBgUrl = shouldShowBgOnPage(bg, true)
+  // Custom background photo is Studio only (allowBranding); strip it from
+  // Free/Pro exports even if an old draft still has one enabled.
+  const coverBgUrl = allowBranding && shouldShowBgOnPage(bg, true)
     ? await renderProcessedBackgroundDataUrl(bg, theme.coverBg, pxW, coverBgPxH, true, 'image/jpeg')
     : null;
-  const innerBgUrl = shouldShowBgOnPage(bg, false)
+  const innerBgUrl = allowBranding && shouldShowBgOnPage(bg, false)
     ? await renderProcessedBackgroundDataUrl(bg, theme.paperBg, pxW, innerBgPxH, false, 'image/jpeg')
     : null;
   const coverBgBytes = coverBgUrl ? dataUrlToUint8Array(coverBgUrl) : null;

@@ -44,7 +44,7 @@ const COPY = {
     proFeatures: [
       'All 12 planner modules & unlimited bundles',
       'No watermark on PDF or Word exports',
-      'Custom background photo, brand colors & your own cover text (no custom logo upload)',
+      '12 built-in themes, brand colors & your own cover text (no custom logo or background photo)',
       'Local draft library & full export history',
       'Personal / creator use — no resale rights',
     ],
@@ -58,7 +58,7 @@ const COPY = {
       'Everything in Pro One-Time Pass',
       'Commercial rights to sell exported planners',
       'Clean white-label cover & footer formatting',
-      'Brand / shop logo & handle on covers and footers',
+      'Custom logo & gallery background photo, brand handle on covers and footers',
       'Priority template updates for 2027+',
     ],
     studioCta: 'Get Studio License',
@@ -81,7 +81,7 @@ const COPY = {
       },
       {
         q: 'What is the difference between Pro and Studio Reseller?',
-        a: 'Pro unlocks all modules, watermark-free exports, custom background photos and brand colors for your own personal or creator use — without custom logo upload. Studio Reseller adds custom logo upload, the commercial license to sell the planners you export, plus clean white-label cover and footer formatting with your shop logo and handle.',
+        a: 'Pro unlocks all modules, watermark-free exports, the 12 built-in themes and brand colors for your own personal or creator use — without custom logo upload or custom background photos. Studio Reseller adds custom logo upload and gallery background photos, the commercial license to sell the planners you export, plus clean white-label cover and footer formatting with your shop logo and handle.',
       },
       {
         q: 'Can I upgrade from Pro to Studio later?',
@@ -127,7 +127,7 @@ const COPY = {
     proFeatures: [
       '12 modul planner & bundle tanpa batas',
       'Tanpa watermark di ekspor PDF atau Word',
-      'Foto latar kustom, warna brand & teks sampul sendiri (tanpa upload logo kustom)',
+      '12 tema bawaan, warna brand & teks sampul sendiri (tanpa logo atau foto latar kustom)',
       'Perpustakaan draf lokal & riwayat ekspor lengkap',
       'Pemakaian pribadi / kreator — tanpa hak jual ulang',
     ],
@@ -141,7 +141,7 @@ const COPY = {
       'Semua isi Pro One-Time Pass',
       'Hak komersial menjual planner hasil ekspor',
       'Format sampul & footer white-label bersih',
-      'Logo brand / toko & handle di sampul dan footer',
+      'Logo kustom & foto latar galeri, handle brand di sampul dan footer',
       'Prioritas pembaruan template 2027+',
     ],
     studioCta: 'Ambil Lisensi Studio',
@@ -164,7 +164,7 @@ const COPY = {
       },
       {
         q: 'Apa beda Pro dan Studio Reseller?',
-        a: 'Pro membuka semua modul, ekspor tanpa watermark, foto latar kustom, dan warna brand untuk pemakaian pribadi atau kreator — tanpa upload logo kustom. Studio Reseller menambahkan upload logo kustom, lisensi komersial untuk menjual planner hasil ekspor, plus format sampul dan footer white-label bersih dengan logo toko dan handle kamu.',
+        a: 'Pro membuka semua modul, ekspor tanpa watermark, 12 tema bawaan, dan warna brand untuk pemakaian pribadi atau kreator — tanpa upload logo kustom dan tanpa foto latar kustom. Studio Reseller menambahkan upload logo kustom dan foto latar dari galeri, lisensi komersial untuk menjual planner hasil ekspor, plus format sampul dan footer white-label bersih dengan logo toko dan handle kamu.',
       },
       {
         q: 'Bisakah upgrade dari Pro ke Studio nanti?',

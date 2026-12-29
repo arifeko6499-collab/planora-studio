@@ -60,7 +60,7 @@ Paddle checkout inside the app.
    Studio keeps an earlier Pro purchase, and vice versa.
 5. Server-side export (`/api/export`) enforces the gate: free accounts get
    3 modules with corner credit; Pro/Studio get all 12 with no watermark;
-   custom logo upload and white-label handle exports require Studio Reseller; Pro has no logo upload.
+   custom logo upload, custom background photo and white-label handle exports require Studio Reseller; Pro has neither custom logo nor background photo.
 
 ## Demo mode
 

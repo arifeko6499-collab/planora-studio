@@ -76,7 +76,9 @@ export async function exportPlannerToPdf(
   const coverBgHeightMm = isHeaderBg ? ph * 0.36 : ph;
   const innerBgHeightMm = isHeaderBg ? ph * 0.145 : ph;
 
-  const bgCoverDataUrl = shouldShowBgOnPage(bg, true)
+  // Custom background photo is Studio only (allowBranding); strip it from
+  // Free/Pro exports even if an old draft still has one enabled.
+  const bgCoverDataUrl = allowBranding && shouldShowBgOnPage(bg, true)
     ? await renderProcessedBackgroundDataUrl(
         bg,
         theme.coverBg,
@@ -87,7 +89,7 @@ export async function exportPlannerToPdf(
       )
     : null;
 
-  const bgInnerDataUrl = shouldShowBgOnPage(bg, false)
+  const bgInnerDataUrl = allowBranding && shouldShowBgOnPage(bg, false)
     ? await renderProcessedBackgroundDataUrl(
         bg,
         theme.paperBg,
