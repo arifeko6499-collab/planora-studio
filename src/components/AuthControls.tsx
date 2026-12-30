@@ -5,6 +5,7 @@ import {
   demoMode,
   googleClientId,
   renderGoogleButton,
+  SignInError,
   signInDemo,
   signInWithGoogleCredential,
 } from '../services/account';
@@ -28,12 +29,27 @@ export const AuthControls: React.FC<AuthControlsProps> = ({ locale, user, onUser
       setError(null);
       try {
         onUser(await signInWithGoogleCredential(credential));
-      } catch {
-        setError(
-          locale === 'id'
-            ? 'Login Google gagal diverifikasi. Coba lagi.'
-            : 'Google sign-in could not be verified. Please try again.'
-        );
+      } catch (err) {
+        const status = err instanceof SignInError ? err.status : 0;
+        if (status === 401 || status === 400) {
+          setError(
+            locale === 'id'
+              ? 'Login Google gagal diverifikasi. Coba lagi.'
+              : 'Google sign-in could not be verified. Please try again.'
+          );
+        } else if (status >= 500) {
+          setError(
+            locale === 'id'
+              ? 'Server akun sedang bermasalah. Coba lagi sebentar lagi.'
+              : 'The account server is having trouble. Please try again in a moment.'
+          );
+        } else {
+          setError(
+            locale === 'id'
+              ? 'Login Google gagal. Periksa koneksi lalu coba lagi.'
+              : 'Google sign-in failed. Check your connection and try again.'
+          );
+        }
       } finally {
         setBusy(false);
       }

@@ -13,11 +13,15 @@ export const supabaseConfigured = Boolean(supabaseUrl && serviceRoleKey);
 
 async function rest(path, { method = 'GET', body, prefer } = {}) {
   if (!supabaseConfigured) return null;
+  // New sb_secret_/sb_publishable_ keys are opaque, not JWTs: they travel on
+  // the apikey header only. Sending one as Authorization: Bearer makes the
+  // gateway reject it as an invalid JWT. Legacy service_role JWTs keep both.
+  const isOpaqueKey = serviceRoleKey.startsWith('sb_');
   const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
     method,
     headers: {
       apikey: serviceRoleKey,
-      Authorization: `Bearer ${serviceRoleKey}`,
+      ...(isOpaqueKey ? {} : { Authorization: `Bearer ${serviceRoleKey}` }),
       'Content-Type': 'application/json',
       ...(prefer ? { Prefer: prefer } : {}),
     },

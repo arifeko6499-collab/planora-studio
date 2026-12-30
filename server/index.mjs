@@ -173,8 +173,9 @@ async function resolveUser(req) {
         if (remoteTier !== 'free') user.entitlementSource = 'paddle';
       }
     } catch (err) {
-      console.error('Supabase user resolve failed:', err.message);
-      if (onVercel) throw err;
+      // Identity is already proven by the signed cookie; a Supabase outage
+      // only means the remote tier/profile refresh is skipped this request.
+      console.error('Supabase user resolve failed (continuing):', safeErrorSummary(err));
     }
   }
   return user;
@@ -414,8 +415,12 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
           }
         }
       } catch (err) {
-        console.error('Supabase profile sync failed:', err.message);
-        if (onVercel) return res.status(503).json({ error: 'Account storage is unavailable.' });
+        // Token already verified: a Supabase sync outage must not lock the
+        // user out. Sign in with the tier we already know (free unless a
+        // prior purchase is in the store); entitlement still only ever
+        // comes from the verified Paddle webhook, and /api/me re-reads the
+        // remote tier once Supabase is back.
+        console.error('Supabase profile sync failed (sign-in continues):', safeErrorSummary(err));
       }
     }
     saveStore(store);

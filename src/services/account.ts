@@ -32,9 +32,26 @@ export async function fetchMe(): Promise<AccountUser | null> {
   }
 }
 
+export class SignInError extends Error {
+  status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export async function signInWithGoogleCredential(credential: string): Promise<AccountUser> {
   const res = await postJson('/api/auth/google', { credential });
-  if (!res.ok) throw new Error('Google sign-in failed');
+  if (!res.ok) {
+    let serverError = '';
+    try {
+      const data = (await res.json()) as { error?: string };
+      if (typeof data?.error === 'string') serverError = data.error.slice(0, 160);
+    } catch {
+      // non-JSON error body; status alone is enough
+    }
+    throw new SignInError(res.status, serverError || `Google sign-in failed (${res.status})`);
+  }
   const data = (await res.json()) as { user: AccountUser };
   return data.user;
 }
