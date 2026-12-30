@@ -269,6 +269,74 @@ function revokeTransaction(store, transactionId) {
   }
 }
 
+function safeErrorSummary(err) {
+  const name = err?.name ? String(err.name).slice(0, 80) : 'Error';
+  const message = err?.message ? String(err.message).slice(0, 300) : 'unknown error';
+  // Never include the credential, request body, cookies, or account email.
+  return `${name}: ${message}`;
+}
+
+async function verifyGoogleCredentialViaTokenInfo(credential) {
+  const response = await fetch('https://oauth2.googleapis.com/tokeninfo', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ id_token: credential }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Google tokeninfo rejected the credential (HTTP ${response.status})`);
+  }
+  const payload = await response.json();
+  const nowSeconds = Math.floor(Date.now() / 1000);
+  const expiresAt = Number(payload?.exp);
+  const validIssuer =
+    payload?.iss === 'accounts.google.com' ||
+    payload?.iss === 'https://accounts.google.com';
+  const emailVerified =
+    payload?.email_verified === true || payload?.email_verified === 'true';
+  if (
+    payload?.aud !== googleClientId ||
+    !validIssuer ||
+    !Number.isFinite(expiresAt) ||
+    expiresAt <= nowSeconds ||
+    !payload?.sub ||
+    !payload?.email ||
+    !emailVerified
+  ) {
+    throw new Error('Google tokeninfo payload failed audience/issuer/expiry/email validation');
+  }
+  return payload;
+}
+
+async function verifyGoogleCredential(credential) {
+  try {
+    const client = new OAuth2Client(googleClientId);
+    const ticket = await client.verifyIdToken({
+      idToken: credential,
+      audience: googleClientId,
+    });
+    const payload = ticket.getPayload();
+    if (!payload?.sub || !payload.email) {
+      throw new Error('Google ID token payload is missing subject or email');
+    }
+    return payload;
+  } catch (primaryError) {
+    console.error(
+      'Google ID token verification failed; trying tokeninfo fallback:',
+      safeErrorSummary(primaryError)
+    );
+    try {
+      return await verifyGoogleCredentialViaTokenInfo(credential);
+    } catch (fallbackError) {
+      console.error(
+        'Google tokeninfo fallback failed:',
+        safeErrorSummary(fallbackError)
+      );
+      throw fallbackError;
+    }
+  }
+}
+
 const app = express();
 app.disable('x-powered-by');
 
@@ -303,14 +371,16 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
     return res.status(503).json({ error: 'Google sign-in is not configured on the server.' });
   }
   const credential = req.body?.credential;
-  if (!credential) return res.status(400).json({ error: 'Missing Google credential.' });
+  if (!credential || typeof credential !== 'string') {
+    return res.status(400).json({ error: 'Missing Google credential.' });
+  }
+  let payload;
   try {
-    const client = new OAuth2Client(googleClientId);
-    const ticket = await client.verifyIdToken({ idToken: credential, audience: googleClientId });
-    const payload = ticket.getPayload();
-    if (!payload?.sub || !payload.email) {
-      return res.status(401).json({ error: 'Invalid Google account.' });
-    }
+    payload = await verifyGoogleCredential(credential);
+  } catch {
+    return res.status(401).json({ error: 'Google sign-in could not be verified.' });
+  }
+  try {
     const store = loadStore();
     const id = `google:${payload.sub}`;
     const existing = store.users[id] ?? {};
@@ -351,8 +421,9 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
     saveStore(store);
     setSessionCookie(res, store.users[id]);
     return res.json({ user: publicUser(store.users[id]) });
-  } catch {
-    return res.status(401).json({ error: 'Google sign-in could not be verified.' });
+  } catch (err) {
+    console.error('Google sign-in account setup failed:', safeErrorSummary(err));
+    return res.status(503).json({ error: 'Account storage is unavailable.' });
   }
 });
 
