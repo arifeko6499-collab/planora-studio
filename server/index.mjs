@@ -687,6 +687,11 @@ app.post('/api/export', express.json({ limit: '2mb' }), async (req, res) => {
   }
 });
 
+// Unknown API routes answer JSON, never the SPA or an HTML error page.
+app.use('/api', (_req, res) => {
+  return res.status(404).json({ error: 'API route not found.' });
+});
+
 // Locally Express also serves the built frontend. On Vercel the static
 // build is served by the platform and only /api/* reaches this app.
 if (!onVercel && existsSync(distDir)) {

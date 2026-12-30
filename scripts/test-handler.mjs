@@ -17,7 +17,7 @@ if (vercelMode) {
   process.env.PLANORA_DATA_DIR = mkdtempSync(path.join(tmpdir(), 'planora-test-'));
 }
 
-const { default: handler } = await import('../api/[...all].mjs');
+const { default: handler } = await import('../api/index.mjs');
 const { createDefaultConfig } = await import('../server/exportBundle.mjs');
 const srv = http.createServer(handler);
 await new Promise((r) => srv.listen(0, r));
@@ -37,6 +37,18 @@ async function call(method, p, body) {
 try {
   const health = await (await call('GET', '/api/health')).json();
   assert.equal(health.ok, true);
+  // Vercel rewrite shape: /api/:path* -> /api/index?__planora_path=:path*
+  // must restore the original nested path before Express routing.
+  const rewrittenHealth = await (await call('GET', '/api/index?__planora_path=health')).json();
+  assert.equal(rewrittenHealth.ok, true, 'rewritten /api/health reaches Express');
+  assert.equal(
+    (await call('POST', '/api/index?__planora_path=auth/logout', {})).status,
+    200,
+    'rewritten nested /api/auth/logout reaches Express'
+  );
+  const unknown = await call('POST', '/api/index?__planora_path=nope/deep', {});
+  assert.equal(unknown.status, 404, 'unknown nested API route 404s in Express');
+  assert.equal((await unknown.json()).error, 'API route not found.');
   if (vercelMode) {
     assert.equal(health.runtime, 'vercel');
     assert.equal(health.supabaseRequired, true);

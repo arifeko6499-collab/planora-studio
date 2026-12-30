@@ -4,7 +4,10 @@
 
 The Vite frontend is served as static files from `dist/`; every `/api/*`
 request runs the same Express app used locally (`server/index.mjs`) as a
-serverless function via `api/[...all].mjs`. `vercel.json` already sets the
+serverless function via `api/index.mjs` (`vercel.json` rewrites
+`/api/:path*` to it with the original path in `__planora_path`, which the
+wrapper restores on `req.url`; plain Node functions do not support
+Next-style `[...all]` catch-all filenames). `vercel.json` already sets the
 build command, output directory, function duration, and SPA fallback
 (non-`/api/` routes → `/index.html`). Entitlement, profiles, purchases, and
 drafts live in **Supabase** — Vercel's filesystem is ephemeral, so without
