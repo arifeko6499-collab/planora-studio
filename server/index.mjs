@@ -7,12 +7,23 @@ import { OAuth2Client } from 'google-auth-library';
 import { entitlementActionForEvent, tierForTransaction, verifyPaddleSignature } from './paddleWebhook.mjs';
 import { exportGate, maxTier, normalizeTier, tierFromPurchases } from './tiers.mjs';
 import {
+  GUMROAD_PRODUCTS,
+  gumroadTransactionId,
+  licenseKeyHash,
+  verifyGumroadLicense,
+  verifyGumroadLicenseAnyTier,
+} from './gumroadLicense.mjs';
+import {
   supabaseConfigured,
   supabaseDeleteDraft,
   supabaseGetProfileByGoogleSub,
   supabaseGetProfileById,
+  supabaseFindGumroadKeyBinding,
+  supabaseGetEntitlementInfo,
   supabaseGetTier,
+  supabaseGrantFromGumroad,
   supabaseGrantFromPaddle,
+  supabaseReactivateGumroadEntitlement,
   supabaseListDrafts,
   supabaseRevokeByTransaction,
   supabaseSaveDraft,
@@ -24,7 +35,8 @@ import {
  *
  * Buyers purchase ACCESS to the hosted app — no source code is delivered.
  * Accounts use Google sign-in; entitlement is stored server-side and only
- * granted by the verified Paddle webhook (global buyers, USD).
+ * granted after verified payment: Gumroad licence key (public route) or
+ * the verified Paddle webhook (kept wired, hidden from public UI).
  *
  * Environment (secrets server-side only, never commit real values):
  *   PORT, PLANORA_DATA_DIR
@@ -35,6 +47,8 @@ import {
  *   PADDLE_PRO_PRICE_ID         pri_… Pro $14.99 one-time price
  *   PADDLE_STUDIO_PRICE_ID      pri_… Studio Reseller $29.99 one-time price
  *   PADDLE_PRICE_ID             legacy alias for the Pro price
+ *   GUMROAD_PRO_PRODUCT_ID      optional override (public product ID)
+ *   GUMROAD_STUDIO_PRODUCT_ID   optional override (public product ID)
  */
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,7 +74,7 @@ if (!onVercel) {
   try { mkdirSync(dataDir, { recursive: true }); } catch { /* store writes will surface errors */ }
 }
 
-const emptyStore = () => ({ users: {}, activations: {}, processedEvents: [] });
+const emptyStore = () => ({ users: {}, activations: {}, processedEvents: [], gumroadKeys: {} });
 let memoryStore = emptyStore();
 
 function loadStore() {
@@ -72,6 +86,7 @@ function loadStore() {
         users: p.users ?? {},
         activations: p.activations ?? {},
         processedEvents: p.processedEvents ?? [],
+        gumroadKeys: p.gumroadKeys ?? {},
       };
     }
   } catch (err) {
@@ -167,10 +182,10 @@ async function resolveUser(req) {
         user.email = user.email ?? profile.email;
         user.name = user.name ?? profile.display_name;
         user.picture = user.picture ?? profile.avatar_url ?? null;
-        const remoteTier = await supabaseGetTier(profile.id);
-        user.tier = maxTier(user.tier, remoteTier);
+        const remote = await supabaseGetEntitlementInfo(profile.id);
+        user.tier = maxTier(user.tier, remote.tier);
         user.entitled = user.tier !== 'free';
-        if (remoteTier !== 'free') user.entitlementSource = 'paddle';
+        if (remote.tier !== 'free') user.entitlementSource = remote.source ?? user.entitlementSource;
       }
     } catch (err) {
       // Identity is already proven by the signed cookie; a Supabase outage
@@ -350,6 +365,8 @@ app.get('/api/health', (_req, res) => {
     paddleProPriceConfigured: Boolean(paddlePriceIds.pro),
     paddleStudioPriceConfigured: Boolean(paddlePriceIds.studio),
     supabaseConfigured,
+    gumroadProConfigured: Boolean(GUMROAD_PRODUCTS.pro.productId),
+    gumroadStudioConfigured: Boolean(GUMROAD_PRODUCTS.studio.productId),
     runtime: onVercel ? 'vercel' : 'local',
     supabaseRequired,
     demoMode: demoMode && !onVercel,
@@ -407,11 +424,11 @@ app.post('/api/auth/google', express.json({ limit: '64kb' }), async (req, res) =
         });
         if (profile?.id) {
           store.users[id].supabaseProfileId = profile.id;
-          const remoteTier = await supabaseGetTier(profile.id);
-          if (remoteTier !== 'free') {
-            store.users[id].tier = maxTier(store.users[id].tier, remoteTier);
+          const remote = await supabaseGetEntitlementInfo(profile.id);
+          if (remote.tier !== 'free') {
+            store.users[id].tier = maxTier(store.users[id].tier, remote.tier);
             store.users[id].entitled = true;
-            store.users[id].entitlementSource = 'paddle';
+            store.users[id].entitlementSource = remote.source ?? store.users[id].entitlementSource;
           }
         }
       } catch (err) {
@@ -469,7 +486,147 @@ app.post('/api/demo/unlock', express.json({ limit: '16kb' }), (req, res) => {
 });
 
 
-// --- Paddle webhook (global buyers) ---
+// --- Gumroad licence-key redeem (public purchase route) ---
+const GUMROAD_REJECT_MESSAGES = {
+  invalid_key: 'That licence key was not recognised for Planora Studio Pro or Studio Reseller.',
+  wrong_product: 'That licence key belongs to a different product.',
+  refunded: 'That purchase was refunded, so its licence key no longer opens access.',
+  chargebacked: 'That purchase was charged back, so its licence key no longer opens access.',
+  disputed: 'That purchase is under dispute, so its licence key cannot open access right now.',
+  already_redeemed: 'That licence key is already linked to another Planora account.',
+  gumroad_unreachable: 'Gumroad could not be reached to verify the key. Try again in a moment.',
+};
+
+async function revokeGumroadPurchase(store, purchase) {
+  const transactionId = gumroadTransactionId(purchase);
+  if (!transactionId) return;
+  revokeTransaction(store, transactionId);
+  if (supabaseConfigured) {
+    try {
+      await supabaseRevokeByTransaction(transactionId);
+    } catch (err) {
+      console.error('Supabase Gumroad revoke failed:', safeErrorSummary(err));
+    }
+  }
+}
+
+app.post('/api/gumroad/redeem', express.json({ limit: '16kb' }), async (req, res) => {
+  if (requireSupabaseOnVercel(res)) return;
+  const user = await resolveUser(req).catch(() => null);
+  if (!user) return res.status(401).json({ error: 'Sign in with Google first, then redeem your licence key.' });
+  const licenseKey = typeof req.body?.licenseKey === 'string' ? req.body.licenseKey.trim() : '';
+  if (!licenseKey || licenseKey.length > 200) {
+    return res.status(400).json({ error: 'Paste the licence key from your Gumroad receipt.' });
+  }
+  const requestedTier = req.body?.tier === 'pro' || req.body?.tier === 'studio' ? req.body.tier : null;
+  const verdict = await verifyGumroadLicenseAnyTier(licenseKey, requestedTier);
+  const store = loadStore();
+  if (!verdict.ok) {
+    // A refunded/chargebacked/disputed key also revokes any access it
+    // previously opened, so re-checking a dead key never leaves it live.
+    if (['refunded', 'chargebacked', 'disputed'].includes(verdict.reason) && verdict.purchase) {
+      await revokeGumroadPurchase(store, verdict.purchase);
+      saveStore(store);
+    }
+    const status = verdict.reason === 'gumroad_unreachable' ? 503 : 400;
+    return res.status(status).json({
+      error: GUMROAD_REJECT_MESSAGES[verdict.reason] ?? GUMROAD_REJECT_MESSAGES.invalid_key,
+      reason: verdict.reason,
+    });
+  }
+  const tier = verdict.tier;
+  const purchase = verdict.purchase;
+  const transactionId = gumroadTransactionId(purchase);
+  if (!transactionId) {
+    return res.status(502).json({ error: GUMROAD_REJECT_MESSAGES.gumroad_unreachable, reason: 'gumroad_unreachable' });
+  }
+  const keyHash = licenseKeyHash(licenseKey);
+
+  if (supabaseConfigured) {
+    let profileId = user.supabaseProfileId;
+    if (!profileId && user.id.startsWith('google:')) {
+      try {
+        profileId = (await supabaseGetProfileByGoogleSub(user.id.slice(7)))?.id ?? null;
+      } catch (err) {
+        console.error('Supabase profile lookup failed:', safeErrorSummary(err));
+      }
+    }
+    if (!profileId) {
+      return res.status(503).json({ error: 'Account storage is unavailable. Sign in again and retry.' });
+    }
+    try {
+      const binding = await supabaseFindGumroadKeyBinding(keyHash);
+      if (binding && binding.profile_id !== profileId) {
+        return res.status(409).json({ error: GUMROAD_REJECT_MESSAGES.already_redeemed, reason: 'already_redeemed' });
+      }
+      if (binding) {
+        await supabaseReactivateGumroadEntitlement({ profileId, transactionId, tier });
+      } else {
+        try {
+          await supabaseGrantFromGumroad({
+            profileId,
+            keyHash,
+            transactionId,
+            amountUsd: typeof purchase.price === 'number' ? purchase.price / 100 : GUMROAD_PRODUCTS[tier].priceUsd,
+            tier,
+            productId: GUMROAD_PRODUCTS[tier].productId,
+            buyerEmail: purchase.email ?? null,
+          });
+        } catch (err) {
+          // Unique key-hash constraint: another account bound it first.
+          const raced = await supabaseFindGumroadKeyBinding(keyHash).catch(() => null);
+          if (raced && raced.profile_id !== profileId) {
+            return res.status(409).json({ error: GUMROAD_REJECT_MESSAGES.already_redeemed, reason: 'already_redeemed' });
+          }
+          if (!raced) throw err;
+          await supabaseReactivateGumroadEntitlement({ profileId, transactionId, tier });
+        }
+      }
+    } catch (err) {
+      console.error('Supabase Gumroad grant failed:', safeErrorSummary(err));
+      return res.status(503).json({ error: 'Account storage is unavailable. Try again in a moment.' });
+    }
+    user.supabaseProfileId = profileId;
+  } else {
+    // Local/demo store: same one-key-one-account binding by key hash.
+    const boundUid = store.gumroadKeys[keyHash];
+    if (boundUid && boundUid !== user.id) {
+      return res.status(409).json({ error: GUMROAD_REJECT_MESSAGES.already_redeemed, reason: 'already_redeemed' });
+    }
+    store.gumroadKeys[keyHash] = user.id;
+  }
+
+  if (store.users[user.id]) {
+    grantUser(store, user.id, 'gumroad', transactionId, tier);
+    saveStore(store);
+  }
+  const refreshed = await resolveUser(req).catch(() => null);
+  const finalUser = refreshed ?? { ...user, tier: maxTier(user.tier, tier), entitlementSource: 'gumroad' };
+  return res.json({ user: publicUser(finalUser), tier, source: 'gumroad' });
+});
+
+/**
+ * Gumroad Ping (seller sets this URL in Gumroad settings). Pings are
+ * unauthenticated form posts, so nothing is trusted from the body: the
+ * licence key is re-verified with Gumroad's API and only a verified
+ * refund/chargeback/dispute revokes access. Sale pings do not grant —
+ * granting needs the buyer to sign in and redeem, which binds the key to
+ * their Google account.
+ */
+app.post('/api/gumroad/ping', express.urlencoded({ extended: false, limit: '64kb' }), async (req, res) => {
+  const licenseKey = typeof req.body?.license_key === 'string' ? req.body.license_key.trim() : '';
+  if (!licenseKey) return res.json({ ok: true, ignored: 'no licence key in ping' });
+  const verdict = await verifyGumroadLicenseAnyTier(licenseKey, null);
+  if (!verdict.ok && ['refunded', 'chargebacked', 'disputed'].includes(verdict.reason) && verdict.purchase) {
+    const store = loadStore();
+    await revokeGumroadPurchase(store, verdict.purchase);
+    saveStore(store);
+    return res.json({ ok: true, revoked: verdict.reason });
+  }
+  return res.json({ ok: true, ignored: verdict.ok ? 'sale ping; redeem binds access' : verdict.reason });
+});
+
+// --- Paddle webhook (kept wired; hidden from public UI) ---
 app.post('/api/paddle/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
   if (requireSupabaseOnVercel(res)) return;
   if (!paddleSecret) return res.status(503).json({ error: 'Paddle webhook is not configured.' });

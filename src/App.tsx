@@ -7,10 +7,10 @@ import {
   AccountUser,
   demoUnlock,
   fetchMe,
-  pollEntitled,
   signOut,
 } from './services/account';
-import { onCheckoutCompleted, openPaddleCheckout, paddleConfig } from './services/paddle';
+import { gumroadConfig } from './services/gumroad';
+import { demoMode } from './services/account';
 import {
   AppView,
   DownloadRecord,
@@ -219,67 +219,28 @@ export default function App() {
   const handleBuy = async (tier: 'pro' | 'studio') => {
     const tierName = tier === 'studio' ? 'Studio Reseller' : 'Pro';
     setCheckoutMessage(null);
-    if (!user) {
-      setCheckoutMessage(
-        locale === 'id'
-          ? 'Masuk dengan Google dulu, lalu pembelianmu terhubung ke akun itu.'
-          : 'Sign in with Google first, so your purchase is linked to that account.'
-      );
-      return;
-    }
-    const tierConfigured = tier === 'studio' ? paddleConfig.studioConfigured : paddleConfig.proConfigured;
-    if (!tierConfigured) {
-      if (paddleConfig.demoMode) {
-        try {
-          setUser(await demoUnlock(tier));
-          setCheckoutMessage(
-            locale === 'id'
-              ? `Mode demo: ${tierName} terbuka untuk akun demo. Tidak ada pembayaran yang diambil.`
-              : `Demo mode: ${tierName} is unlocked for the demo account. No payment was taken.`
-          );
-          navigate('studio');
-        } catch {
-          setCheckoutMessage(locale === 'id' ? 'Unlock demo gagal.' : 'Demo unlock failed.');
-        }
+    if (demoMode) {
+      try {
+        setUser(await demoUnlock(tier));
+        setCheckoutMessage(
+          locale === 'id'
+            ? `Mode demo: ${tierName} terbuka untuk akun demo. Tidak ada pembayaran yang diambil.`
+            : `Demo mode: ${tierName} is unlocked for the demo account. No payment was taken.`
+        );
+        navigate('studio');
+      } catch {
+        setCheckoutMessage(locale === 'id' ? 'Unlock demo gagal.' : 'Demo unlock failed.');
       }
       return;
     }
-    setCheckoutBusy(true);
-    try {
-      onCheckoutCompleted(async () => {
-        setCheckoutMessage(
-            locale === 'id'
-              ? `Pembayaran diterima Paddle. Memverifikasi akses ${tierName} akunmu…`
-              : `Payment received by Paddle. Verifying ${tierName} access for your account…`
-        );
-        const confirmed = await pollEntitled(tier);
-        setCheckoutBusy(false);
-        if (confirmed) {
-          setUser(confirmed);
-          setCheckoutMessage(
-            locale === 'id'
-              ? `${tierName} aktif di akun Google-mu. Selamat membuat planner!`
-              : `${tierName} is active on your Google account. Happy planning!`
-          );
-          navigate('studio');
-        } else {
-          setCheckoutMessage(
-            locale === 'id'
-              ? 'Pembayaran selesai, tetapi konfirmasi server belum tiba. Tunggu sebentar lalu muat ulang; aksesmu terbuka otomatis.'
-              : 'Payment completed, but server confirmation has not arrived yet. Wait a moment and reload; your access will unlock automatically.'
-          );
-        }
-      });
-      await openPaddleCheckout(user.id, user.email, tier);
-      setCheckoutBusy(false);
-    } catch {
-      setCheckoutBusy(false);
-      setCheckoutMessage(
-        locale === 'id'
-          ? 'Checkout Paddle tidak bisa dibuka. Periksa koneksi lalu coba lagi.'
-          : 'Paddle checkout could not be opened. Check your connection and try again.'
-      );
-    }
+    // Gumroad is the public checkout. After paying, the buyer receives a
+    // licence key and redeems it on this page while signed in with Google.
+    window.open(gumroadConfig.urls[tier], '_blank', 'noopener,noreferrer');
+    setCheckoutMessage(
+      locale === 'id'
+        ? `Checkout ${tierName} dibuka di Gumroad. Sesudah membayar, tempel licence key dari bukti pembelian Gumroad di kotak redeem di atas (masuk Google dulu) untuk mengaktifkan ${tierName} di akunmu.`
+        : `${tierName} checkout opened on Gumroad. After paying, paste the licence key from your Gumroad receipt into the redeem box above (sign in with Google first) to activate ${tierName} on your account.`
+    );
   };
 
 

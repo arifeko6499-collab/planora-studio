@@ -1,66 +1,87 @@
-# Payments — Paddle (global, seller based in Kuwait)
+# Payments — Gumroad licence keys (public route), Paddle kept wired
 
-Planora Studio sells **app access** worldwide in USD through Paddle, the
-merchant of record. Paddle handles checkout, applicable sales tax/VAT,
-invoices, and fraud screening. There is no local-gateway path: one global
-Paddle checkout inside the app.
+Planora Studio sells **app access** worldwide in USD. The public purchase
+route is Gumroad: buyers pay on Gumroad, receive a licence key, sign in
+with Google in Planora, and redeem the key to activate their tier.
 
-## Economics
+Paddle rejected the seller application on 2026-12-30 (final), so Paddle
+checkout is hidden from the public UI. The Paddle webhook code remains
+wired server-side (`/api/paddle/webhook`, sandbox) in case that ever
+changes; Polar is being applied for in parallel as a future in-app
+merchant-of-record checkout.
 
-- Prices: **Pro $14.99 one-time** (personal/creator use) and
-  **Studio Reseller $29.99 one-time** (commercial rights + white-label),
-  no subscription for either. Buying Studio after Pro upgrades the account.
-- Paddle fee: **5% + $0.50 per transaction** → about **$1.25** on Pro
-  (leaving roughly **$13.74**) and about **$2.00** on Studio Reseller
-  (leaving roughly **$27.99**), before any tax Paddle must remit from the
-  price. Decide in Paddle whether prices are tax-inclusive or exclusive.
-- Payouts: monthly, **minimum $100**, by wire transfer or Payoneer.
-  Kuwait is a supported seller country; complete Paddle's identity and
-  payout verification with your Kuwait details.
+## Products and prices (unchanged)
 
-## Setup checklist (seller account required)
+- **Pro $14.99 one-time** — https://arifeko.gumroad.com/l/planora-pro
+  (product ID `JPvmmzwy4NcIw7EpfybIvw==`). Personal/creator use, all 12
+  modules, no watermark, brand colours. No custom logo, no gallery
+  background, no resale rights.
+- **Studio Reseller $29.99 one-time** —
+  https://arifeko.gumroad.com/l/planora-studio-reseller
+  (product ID `B-4GwDKNqKYvbQ2blkCCig==`). Everything in Pro plus custom
+  logo, gallery background, white-label cover/footer, commercial right
+  to sell exported planners, priority 2027+ updates.
+- No subscription for either tier. Buying Studio after Pro upgrades the
+  account; refunding one tier never removes the other.
 
-1. Create a Paddle Billing account (sandbox first: sandbox-vendors.paddle.com).
-2. Catalog → create product "Planora Studio Pro" with a **one-time price
-   $14.99 USD** and product "Planora Studio Reseller" with a **one-time
-   price $29.99 USD**. Copy both price IDs (`pri_…`).
-3. Developer tools → Authentication → create a **client-side token**
-   (`test_…` sandbox, `live_…` production).
-4. Checkout settings → add your app domain as an approved domain.
-5. Developer tools → Notifications → add destination
-   `https://YOUR-DOMAIN/api/paddle/webhook`, subscribe to
-   `transaction.completed` and `adjustment.created`, copy the destination
-   secret (`pdl_ntfset_…`).
-6. Google Cloud Console → create an OAuth **web** client ID with your domain
-   as an authorized JavaScript origin.
-7. Set environment variables (see `.env.example`):
-   - Browser build: `VITE_GOOGLE_CLIENT_ID`, `VITE_PADDLE_CLIENT_TOKEN`,
-     `VITE_PADDLE_PRO_PRICE_ID`, `VITE_PADDLE_STUDIO_PRICE_ID`,
-     `VITE_PADDLE_ENVIRONMENT=sandbox`
-   - Server: `GOOGLE_CLIENT_ID`, `PLANORA_SESSION_SECRET` (long random),
-     `PADDLE_WEBHOOK_SECRET`, `PADDLE_PRO_PRICE_ID`, `PADDLE_STUDIO_PRICE_ID`
-     (`PADDLE_PRICE_ID` still works as the legacy Pro alias)
-8. Test in sandbox: sign in with Google → Unlock Pro → pay with a Paddle
-   test card → Pro activates automatically; then buy Studio Reseller on the
-   same account → tier upgrades to Studio (webhook → server entitlement).
-9. Go live: swap to live token/prices/secret, `VITE_PADDLE_ENVIRONMENT=production`,
-   rebuild, and make one real test purchase per tier, then refund one to
-   verify the refund path deactivates only that tier.
+Product IDs are public identifiers, not secrets. They can be overridden
+with `GUMROAD_PRO_PRODUCT_ID` / `GUMROAD_STUDIO_PRODUCT_ID` if the
+products are ever recreated.
 
 ## How access works
 
-1. Buyer signs in with Google (server verifies the ID token).
-2. Paddle.js overlay checkout opens with `customData.user_id` = account ID.
-3. Paddle sends `transaction.completed` to `/api/paddle/webhook`; the server
-   verifies the `Paddle-Signature` HMAC and grants the tier that matches the
-   purchased price ID (Pro or Studio) to that user. Tier never comes from
-   client claims.
-4. The app polls `/api/me` until the purchased tier is active. Refunds
-   (`adjustment.created`) revoke only that transaction's tier — refunding
-   Studio keeps an earlier Pro purchase, and vice versa.
-5. Server-side export (`/api/export`) enforces the gate: free accounts get
-   3 modules with corner credit; Pro/Studio get all 12 with no watermark;
-   custom logo upload, custom background photo and white-label handle exports require Studio Reseller; Pro has neither custom logo nor background photo.
+1. Buyer pays on Gumroad and receives a licence key (the Gumroad product
+   must have licence-key generation enabled).
+2. Buyer signs in with Google in Planora (server verifies the ID token).
+3. Buyer pastes the key in the redeem box on `/pricing`.
+4. Server verifies the key with Gumroad's official API
+   (`POST https://api.gumroad.com/v2/licenses/verify`, `product_id` +
+   `license_key`, `increment_uses_count=false`). Products created after
+   9 Jan 2023 require `product_id`, not the permalink.
+5. Rejected: unknown keys, keys for other products, and purchases that
+   are refunded, chargebacked, or disputed (unless the dispute was won).
+   Gumroad returns `success:true` even for refunded purchases, so the
+   purchase flags decide.
+6. On success the tier is granted in Supabase (`entitlements`,
+   `source='gumroad'`). One key opens one Google account: only a SHA-256
+   hash of the key is stored, bound to the first account that redeems it.
+   Re-redeeming on the same account is idempotent.
+7. Server-side export (`/api/export`) enforces the gate: free accounts
+   get 3 modules with corner credit; Pro/Studio get all 12 with no
+   watermark; custom logo, custom background photo and white-label
+   handle require Studio Reseller.
+
+## Refunds
+
+- Redeeming a refunded/chargebacked/disputed key is rejected and revokes
+  any access that key previously opened.
+- Set the Gumroad Ping URL (Gumroad settings → Advanced → Ping) to
+  `https://planora-studio-blond.vercel.app/api/gumroad/ping` so refund
+  pings revoke access automatically. Pings are unauthenticated, so the
+  server re-verifies the licence key with Gumroad's API before revoking
+  anything; sale pings never grant access (granting needs the buyer to
+  sign in and redeem, which binds the key to their account).
+- Without the ping, a refund is picked up the next time the key is
+  redeemed/re-checked. The raw key is never stored, so Planora cannot
+  re-verify a key the buyer is not presenting.
+
+## Database note
+
+The current Supabase schema has no dedicated Gumroad columns, so binding
+uses existing columns (`purchases.paddle_event_id` unique =
+`gumroad-key:<sha256>`, transaction ids `gumroad:<sale_id>`,
+`source='gumroad'`). Optional housekeeping migration
+`supabase/migrations/20261230000000_planora_gumroad.sql` adds properly
+named columns and backfills them; the app does not depend on it.
+
+## Seller checklist before publishing the Gumroad products
+
+1. Licence-key generation enabled on both products.
+2. Product content/receipt tells buyers: open Planora, sign in with
+   Google, redeem the licence key on the pricing page.
+3. Ping URL set as above.
+4. Publish both products, then one real test purchase + redeem + refund
+   to verify grant and revoke end to end.
 
 ## Demo mode
 

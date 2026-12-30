@@ -67,6 +67,23 @@ export async function supabaseGetTier(profileId) {
   return tier;
 }
 
+/** Highest active tier plus its source ('paddle'|'gumroad'|…) for a profile. */
+export async function supabaseGetEntitlementInfo(profileId) {
+  const rows = await rest(
+    `entitlements?profile_id=eq.${profileId}&status=eq.active&select=tier,product,source`
+  );
+  let tier = 'free';
+  let source = null;
+  for (const row of rows ?? []) {
+    const t = row.tier === 'studio' ? 'studio' : 'pro';
+    if (TIER_RANK[t] > TIER_RANK[tier]) {
+      tier = t;
+      source = row.source ?? null;
+    }
+  }
+  return { tier, source };
+}
+
 export async function supabaseGetProfileByGoogleSub(googleSub) {
   if (!googleSub) return null;
   const rows = await rest(
@@ -117,6 +134,80 @@ export async function supabaseGrantFromPaddle({ profileId, transactionId, eventI
       tier,
       status: 'active',
       source: 'paddle',
+      paddle_transaction_id: transactionId,
+      granted_at: new Date().toISOString(),
+      revoked_at: null,
+    },
+  });
+}
+
+/**
+ * Gumroad licence binding. The current schema has no dedicated Gumroad
+ * columns (a migration adding them is in supabase/migrations, to run when
+ * convenient), so binding uses existing columns:
+ * - purchases.paddle_event_id (unique) = `gumroad-key:<sha256 of key>`
+ *   — the unique constraint is what stops one key opening two accounts.
+ * - purchases/entitlements.paddle_transaction_id = `gumroad:<sale_id>`
+ * - source = 'gumroad'. Raw licence keys are never stored.
+ */
+export async function supabaseFindGumroadKeyBinding(keyHash) {
+  const rows = await rest(
+    `purchases?paddle_event_id=eq.${encodeURIComponent(`gumroad-key:${keyHash}`)}&select=profile_id,tier,status,paddle_transaction_id&limit=1`
+  );
+  return rows?.[0] ?? null;
+}
+
+export async function supabaseGrantFromGumroad({ profileId, keyHash, transactionId, amountUsd, tier, productId, buyerEmail }) {
+  const product = tier === 'studio' ? 'planora-studio-reseller' : 'planora-studio-pro';
+  // Insert (not upsert) the purchase: a unique-violation on the key hash
+  // means another account bound this key first — caller re-checks owner.
+  await rest('purchases', {
+    method: 'POST',
+    body: {
+      profile_id: profileId,
+      paddle_transaction_id: transactionId,
+      paddle_event_id: `gumroad-key:${keyHash}`,
+      amount_usd: amountUsd ?? null,
+      status: 'completed',
+      product,
+      tier,
+      paddle_price_id: productId ?? null,
+      raw_event: {
+        provider: 'gumroad',
+        gumroad_license_key_hash: keyHash,
+        gumroad_product_id: productId ?? null,
+        buyer_email: buyerEmail ?? null,
+      },
+    },
+  });
+  await rest('entitlements?on_conflict=profile_id,product', {
+    method: 'POST',
+    prefer: 'resolution=merge-duplicates',
+    body: {
+      profile_id: profileId,
+      product,
+      tier,
+      status: 'active',
+      source: 'gumroad',
+      paddle_transaction_id: transactionId,
+      granted_at: new Date().toISOString(),
+      revoked_at: null,
+    },
+  });
+}
+
+/** Re-activate an entitlement for a key already bound to this profile. */
+export async function supabaseReactivateGumroadEntitlement({ profileId, transactionId, tier }) {
+  const product = tier === 'studio' ? 'planora-studio-reseller' : 'planora-studio-pro';
+  await rest('entitlements?on_conflict=profile_id,product', {
+    method: 'POST',
+    prefer: 'resolution=merge-duplicates',
+    body: {
+      profile_id: profileId,
+      product,
+      tier,
+      status: 'active',
+      source: 'gumroad',
       paddle_transaction_id: transactionId,
       granted_at: new Date().toISOString(),
       revoked_at: null,

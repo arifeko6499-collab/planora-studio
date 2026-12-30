@@ -4,7 +4,7 @@ import { Locale } from '../types/planner';
 const COPY = {
   en: {
     title: 'License, Terms, Privacy & Refunds',
-    updated: 'Last updated: 29 December 2026 · Planora Studio by ARVI STUDIO',
+    updated: 'Last updated: 30 December 2026 · Planora Studio by ARVI STUDIO',
     sections: [
       {
         id: 'license',
@@ -28,8 +28,8 @@ const COPY = {
         id: 'payments',
         heading: '3. Payments',
         body: [
-          'Payments are processed by Paddle as merchant of record. Paddle handles checkout, applicable sales tax/VAT, invoices and payment receipts. ARVI STUDIO never sees or stores your card details.',
-          'Pro costs $14.99 and Studio Reseller costs $29.99, each as a one-time payment. There is no subscription and no recurring charge. Buying Studio after Pro upgrades your account automatically.',
+          'Payments are processed by Gumroad. Gumroad handles checkout, applicable sales tax/VAT, invoices and payment receipts, and issues your licence key. ARVI STUDIO never sees or stores your card details.',
+          'Pro costs $14.99 and Studio Reseller costs $29.99, each as a one-time payment. There is no subscription and no recurring charge. Redeem your Gumroad licence key while signed in with Google to activate your tier; one key activates one account. Buying Studio after Pro upgrades your account.',
         ],
       },
       {
@@ -37,7 +37,7 @@ const COPY = {
         heading: '4. Privacy',
         body: [
           'Planner designs, uploaded photos and logos are processed locally in your browser and are not uploaded to our server.',
-          'When you buy Pro or Studio Reseller, our server stores your Google account profile, the purchased tier, the Paddle transaction ID, and whether the purchase is active, so the app can verify your access. Paddle processes your payment and billing details under its own privacy policy.',
+          'When you buy Pro or Studio Reseller, our server stores your Google account profile, the purchased tier, the Gumroad sale ID, a one-way hash of your licence key (never the key itself), and whether the purchase is active, so the app can verify your access. Gumroad processes your payment and billing details under its own privacy policy.',
           'We do not sell personal data. Contact the seller through the store where you bought Planora Studio for privacy questions.',
         ],
       },
@@ -45,7 +45,7 @@ const COPY = {
         id: 'refunds',
         heading: '5. Refunds',
         body: [
-          'If Planora Studio does not work as described, contact the seller within 14 days of purchase and we will arrange a refund through Paddle. Refunds are returned to the original payment method by Paddle.',
+          'If Planora Studio does not work as described, contact the seller within 14 days of purchase and we will arrange a refund through Gumroad. Refunds are returned to the original payment method by Gumroad.',
           'If a refund is issued, only the refunded tier is deactivated; another tier you bought stays active. Files you already exported remain yours to use under the license that applied when you exported them.',
         ],
       },
@@ -53,7 +53,7 @@ const COPY = {
   },
   id: {
     title: 'Lisensi, Syarat, Privasi & Refund',
-    updated: 'Terakhir diperbarui: 29 Desember 2026 · Planora Studio oleh ARVI STUDIO',
+    updated: 'Terakhir diperbarui: 30 Desember 2026 · Planora Studio oleh ARVI STUDIO',
     sections: [
       {
         id: 'license',
@@ -77,8 +77,8 @@ const COPY = {
         id: 'payments',
         heading: '3. Pembayaran',
         body: [
-          'Pembayaran diproses Paddle sebagai merchant of record. Paddle menangani checkout, pajak penjualan/VAT yang berlaku, invoice, dan bukti pembayaran. ARVI STUDIO tidak pernah melihat atau menyimpan data kartumu.',
-          'Pro berharga $14.99 dan Studio Reseller $29.99, masing-masing sekali bayar. Tidak ada langganan dan tidak ada tagihan berulang. Membeli Studio sesudah Pro menaikkan akunmu otomatis.',
+          'Pembayaran diproses Gumroad. Gumroad menangani checkout, pajak penjualan/VAT yang berlaku, invoice, dan bukti pembayaran, serta menerbitkan licence key kamu. ARVI STUDIO tidak pernah melihat atau menyimpan data kartumu.',
+          'Pro berharga $14.99 dan Studio Reseller $29.99, masing-masing sekali bayar. Tidak ada langganan dan tidak ada tagihan berulang. Tukarkan licence key Gumroad kamu sambil masuk Google untuk mengaktifkan tier-mu; satu key mengaktifkan satu akun. Membeli Studio sesudah Pro menaikkan akunmu.',
         ],
       },
       {
@@ -86,7 +86,7 @@ const COPY = {
         heading: '4. Privasi',
         body: [
           'Desain planner, foto, dan logo yang diunggah diproses lokal di browser kamu dan tidak diunggah ke server kami.',
-          'Saat kamu membeli Pro atau Studio Reseller, server kami menyimpan profil akun Google-mu, tier yang dibeli, ID transaksi Paddle, dan status aktif pembelian, agar aplikasi bisa memverifikasi aksesmu. Paddle memproses pembayaran dan data penagihanmu sesuai kebijakan privasinya sendiri.',
+          'Saat kamu membeli Pro atau Studio Reseller, server kami menyimpan profil akun Google-mu, tier yang dibeli, ID penjualan Gumroad, hash satu arah licence key kamu (tidak pernah key-nya sendiri), dan status aktif pembelian, agar aplikasi bisa memverifikasi aksesmu. Gumroad memproses pembayaran dan data penagihanmu sesuai kebijakan privasinya sendiri.',
           'Kami tidak menjual data pribadi. Hubungi penjual lewat toko tempat kamu membeli Planora Studio untuk pertanyaan privasi.',
         ],
       },
@@ -94,7 +94,7 @@ const COPY = {
         id: 'refunds',
         heading: '5. Refund',
         body: [
-          'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian dan kami akan mengatur refund melalui Paddle. Refund dikembalikan Paddle ke metode pembayaran asal.',
+          'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian dan kami akan mengatur refund melalui Gumroad. Refund dikembalikan Gumroad ke metode pembayaran asal.',
           'Jika refund diterbitkan, hanya tier yang direfund yang dinonaktifkan; tier lain yang kamu beli tetap aktif. File yang sudah kamu ekspor tetap milikmu untuk dipakai sesuai lisensi saat kamu mengekspornya.',
         ],
       },

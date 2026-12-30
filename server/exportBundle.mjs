@@ -285,7 +285,7 @@ var TRANSLATIONS = {
       tagline: "Modular digital planner studio built for independent creators and sellers worldwide.",
       product: "Product",
       markets: "Markets",
-      marketNote: "English & Bahasa Indonesia \xB7 Secure checkout by Paddle",
+      marketNote: "English & Bahasa Indonesia \xB7 Secure checkout by Gumroad",
       copyright: "\xA9 2026 Planora Studio. All rights reserved."
     },
     plannerContent: {
@@ -715,7 +715,7 @@ var TRANSLATIONS = {
       tagline: "Studio pembuat planner digital modular untuk kreator dan seller lokal maupun global.",
       product: "Produk",
       markets: "Pasar",
-      marketNote: "Bahasa Indonesia & English \xB7 Checkout aman via Paddle",
+      marketNote: "Bahasa Indonesia & English \xB7 Checkout aman via Gumroad",
       copyright: "\xA9 2026 Planora Studio. Hak cipta dilindungi."
     },
     plannerContent: {
