@@ -28,8 +28,8 @@ const COPY = {
         id: 'payments',
         heading: '3. Payments',
         body: [
-          'Payments are processed by Gumroad. Gumroad handles checkout, applicable sales tax/VAT, invoices and payment receipts, and issues your licence key. ARVI STUDIO never sees or stores your card details.',
-          'Pro costs $14.99 and Studio Reseller costs $29.99, each as a one-time payment. There is no subscription and no recurring charge. Redeem your Gumroad licence key while signed in with Google to activate your tier; one key activates one account. Buying Studio after Pro upgrades your account.',
+          'Payments are processed by Polar as merchant of record (primary checkout) or by Gumroad if you choose that route. The processor handles checkout, applicable sales tax/VAT, invoices and payment receipts; Gumroad purchases also issue a licence key. ARVI STUDIO never sees or stores your card details.',
+          'Pro costs $14.99 and Studio Reseller costs $29.99, each as a one-time payment. There is no subscription and no recurring charge. Polar purchases activate automatically on the Google account you signed in with before checkout; Gumroad buyers redeem their licence key while signed in with Google (one key activates one account). Buying Studio after Pro upgrades your account.',
         ],
       },
       {
@@ -37,7 +37,7 @@ const COPY = {
         heading: '4. Privacy',
         body: [
           'Planner designs, uploaded photos and logos are processed locally in your browser and are not uploaded to our server.',
-          'When you buy Pro or Studio Reseller, our server stores your Google account profile, the purchased tier, the Gumroad sale ID, a one-way hash of your licence key (never the key itself), and whether the purchase is active, so the app can verify your access. Gumroad processes your payment and billing details under its own privacy policy.',
+          'When you buy Pro or Studio Reseller, our server stores your Google account profile, the purchased tier, the Polar order ID or Gumroad sale ID, a one-way hash of any Gumroad licence key (never the key itself), and whether the purchase is active, so the app can verify your access. Polar and Gumroad process your payment and billing details under their own privacy policies.',
           'We do not sell personal data. Contact the seller through the store where you bought Planora Studio for privacy questions.',
         ],
       },
@@ -45,7 +45,7 @@ const COPY = {
         id: 'refunds',
         heading: '5. Refunds',
         body: [
-          'If Planora Studio does not work as described, contact the seller within 14 days of purchase and we will arrange a refund through Gumroad. Refunds are returned to the original payment method by Gumroad.',
+          'If Planora Studio does not work as described, contact the seller within 14 days of purchase and we will arrange a refund through the checkout you used (Polar or Gumroad). Refunds are returned to the original payment method by the processor.',
           'If a refund is issued, only the refunded tier is deactivated; another tier you bought stays active. Files you already exported remain yours to use under the license that applied when you exported them.',
         ],
       },
@@ -77,8 +77,8 @@ const COPY = {
         id: 'payments',
         heading: '3. Pembayaran',
         body: [
-          'Pembayaran diproses Gumroad. Gumroad menangani checkout, pajak penjualan/VAT yang berlaku, invoice, dan bukti pembayaran, serta menerbitkan licence key kamu. ARVI STUDIO tidak pernah melihat atau menyimpan data kartumu.',
-          'Pro berharga $14.99 dan Studio Reseller $29.99, masing-masing sekali bayar. Tidak ada langganan dan tidak ada tagihan berulang. Tukarkan licence key Gumroad kamu sambil masuk Google untuk mengaktifkan tier-mu; satu key mengaktifkan satu akun. Membeli Studio sesudah Pro menaikkan akunmu.',
+          'Pembayaran diproses Polar sebagai merchant of record (checkout utama) atau Gumroad bila kamu memilih jalur itu. Prosesor menangani checkout, pajak penjualan/VAT yang berlaku, invoice, dan bukti pembayaran; pembelian Gumroad juga menerbitkan licence key. ARVI STUDIO tidak pernah melihat atau menyimpan data kartumu.',
+          'Pro berharga $14.99 dan Studio Reseller $29.99, masing-masing sekali bayar. Tidak ada langganan dan tidak ada tagihan berulang. Pembelian Polar aktif otomatis di akun Google yang kamu pakai masuk sebelum checkout; pembeli Gumroad menukarkan licence key sambil masuk Google (satu key mengaktifkan satu akun). Membeli Studio sesudah Pro menaikkan akunmu.',
         ],
       },
       {
@@ -86,7 +86,7 @@ const COPY = {
         heading: '4. Privasi',
         body: [
           'Desain planner, foto, dan logo yang diunggah diproses lokal di browser kamu dan tidak diunggah ke server kami.',
-          'Saat kamu membeli Pro atau Studio Reseller, server kami menyimpan profil akun Google-mu, tier yang dibeli, ID penjualan Gumroad, hash satu arah licence key kamu (tidak pernah key-nya sendiri), dan status aktif pembelian, agar aplikasi bisa memverifikasi aksesmu. Gumroad memproses pembayaran dan data penagihanmu sesuai kebijakan privasinya sendiri.',
+          'Saat kamu membeli Pro atau Studio Reseller, server kami menyimpan profil akun Google-mu, tier yang dibeli, ID order Polar atau ID penjualan Gumroad, hash satu arah licence key Gumroad apa pun (tidak pernah key-nya sendiri), dan status aktif pembelian, agar aplikasi bisa memverifikasi aksesmu. Polar dan Gumroad memproses pembayaran dan data penagihanmu sesuai kebijakan privasi masing-masing.',
           'Kami tidak menjual data pribadi. Hubungi penjual lewat toko tempat kamu membeli Planora Studio untuk pertanyaan privasi.',
         ],
       },
@@ -94,7 +94,7 @@ const COPY = {
         id: 'refunds',
         heading: '5. Refund',
         body: [
-          'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian dan kami akan mengatur refund melalui Gumroad. Refund dikembalikan Gumroad ke metode pembayaran asal.',
+          'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian dan kami akan mengatur refund melalui checkout yang kamu pakai (Polar atau Gumroad). Refund dikembalikan prosesor ke metode pembayaran asal.',
           'Jika refund diterbitkan, hanya tier yang direfund yang dinonaktifkan; tier lain yang kamu beli tetap aktif. File yang sudah kamu ekspor tetap milikmu untuk dipakai sesuai lisensi saat kamu mengekspornya.',
         ],
       },

@@ -23,7 +23,7 @@ const COPY = {
     kicker: 'One-time purchase · No subscription',
     title: 'Free, Pro $14.99, or Studio Reseller $29.99',
     subtitle:
-      'Start with the free builder. Unlock Pro for personal and creator use, or Studio Reseller for commercial rights and white-label branding. One payment on Gumroad; you receive a licence key, sign in with Google here, and redeem it to activate your tier. Taxes are calculated by Gumroad at checkout where applicable.',
+      'Start with the free builder. Unlock Pro for personal and creator use, or Studio Reseller for commercial rights and white-label branding. Sign in with Google, pay once through Polar checkout, and your tier activates automatically on your account. Gumroad licence-key purchase is also available below. Taxes are calculated at checkout where applicable.',
     accountTitle: 'Your access account',
     accountBody:
       'Planora is sold as app access, not files or source code. Sign in with Google so your purchase is linked to your account and works on other devices.',
@@ -40,7 +40,7 @@ const COPY = {
     proName: 'Pro One-Time Pass',
     proTagline: 'For creators & daily productivity enthusiasts',
     proPrice: '$14.99',
-    proCadence: 'one-time payment via Gumroad',
+    proCadence: 'one-time payment via Polar',
     proBadge: 'Most popular',
     proFeatures: [
       'All 12 planner modules & unlimited bundles',
@@ -54,7 +54,7 @@ const COPY = {
     studioName: 'Studio Reseller',
     studioTagline: 'For Etsy, Gumroad & Lynk.id digital sellers',
     studioPrice: '$29.99',
-    studioCadence: 'one-time commercial license via Gumroad',
+    studioCadence: 'one-time commercial license via Polar',
     studioFeatures: [
       'Everything in Pro One-Time Pass',
       'Commercial rights to sell exported planners',
@@ -76,7 +76,7 @@ const COPY = {
     redeemSignInFirst: 'Sign in with Google first, then redeem your licence key.',
     redeemSuccess: (name: string) => `${name} is active on your Google account. Happy planning!`,
     secureNote:
-      'Payment is processed by Gumroad. Available payment methods are shown by Gumroad at checkout.',
+      'Payment is processed by Polar (or Gumroad if you choose that route). Available payment methods are shown at checkout.',
     legalLink: 'License, terms, privacy & refunds',
     faqTitle: 'Common questions',
     faqs: [
@@ -94,7 +94,7 @@ const COPY = {
       },
       {
         q: 'How does unlocking work?',
-        a: 'Buy on Gumroad and you receive a licence key. Sign in with Google here, paste the key in the redeem box on this page, and our server verifies it with Gumroad and activates the purchased tier on your account. Sign in with the same account on another device and your tier is already there.',
+        a: 'Sign in with Google here and check out through Polar; your tier activates automatically on your account after payment. If you buy on Gumroad instead, paste the licence key from your receipt in the redeem box on this page. Sign in with the same account on another device and your tier is already there.',
       },
       {
         q: 'Can I sell the planners I make?',
@@ -102,7 +102,7 @@ const COPY = {
       },
       {
         q: 'What is the refund policy?',
-        a: 'If the app does not work as described, contact the seller within 14 days of purchase for a refund through Gumroad. A refund deactivates only the refunded tier. See the legal page for details.',
+        a: 'If the app does not work as described, contact the seller within 14 days of purchase for a refund through the checkout you used (Polar or Gumroad). A refund deactivates only the refunded tier. See the legal page for details.',
       },
     ],
   },
@@ -110,7 +110,7 @@ const COPY = {
     kicker: 'Sekali bayar · Tanpa langganan',
     title: 'Gratis, Pro $14.99, atau Studio Reseller $29.99',
     subtitle:
-      'Mulai dengan builder gratis. Buka Pro untuk pemakaian pribadi dan kreator, atau Studio Reseller untuk hak komersial dan branding white-label. Satu pembayaran di Gumroad; kamu menerima licence key, masuk dengan Google di sini, lalu menukarkannya untuk mengaktifkan tier-mu. Pajak dihitung Gumroad saat checkout bila berlaku.',
+      'Mulai dengan builder gratis. Buka Pro untuk pemakaian pribadi dan kreator, atau Studio Reseller untuk hak komersial dan branding white-label. Masuk dengan Google, bayar sekali lewat checkout Polar, dan tier-mu aktif otomatis di akunmu. Pembelian licence key via Gumroad juga tersedia di bawah. Pajak dihitung saat checkout bila berlaku.',
     accountTitle: 'Akun akses kamu',
     accountBody:
       'Planora dijual sebagai akses aplikasi, bukan file atau source code. Masuk dengan Google agar pembelianmu terhubung ke akunmu dan bisa dipakai di perangkat lain.',
@@ -127,7 +127,7 @@ const COPY = {
     proName: 'Pro One-Time Pass',
     proTagline: 'Untuk kreator & penggemar produktivitas harian',
     proPrice: '$14.99',
-    proCadence: 'sekali bayar via Gumroad',
+    proCadence: 'sekali bayar via Polar',
     proBadge: 'Paling populer',
     proFeatures: [
       '12 modul planner & bundle tanpa batas',
@@ -141,7 +141,7 @@ const COPY = {
     studioName: 'Studio Reseller',
     studioTagline: 'Untuk penjual digital Etsy, Gumroad & Lynk.id',
     studioPrice: '$29.99',
-    studioCadence: 'lisensi komersial sekali bayar via Gumroad',
+    studioCadence: 'lisensi komersial sekali bayar via Polar',
     studioFeatures: [
       'Semua isi Pro One-Time Pass',
       'Hak komersial menjual planner hasil ekspor',
@@ -163,7 +163,7 @@ const COPY = {
     redeemSignInFirst: 'Masuk dengan Google dulu, lalu tukarkan licence key kamu.',
     redeemSuccess: (name: string) => `${name} aktif di akun Google-mu. Selamat membuat planner!`,
     secureNote:
-      'Pembayaran diproses Gumroad. Metode pembayaran yang tersedia ditampilkan Gumroad saat checkout.',
+      'Pembayaran diproses Polar (atau Gumroad bila kamu memilih jalur itu). Metode pembayaran yang tersedia ditampilkan saat checkout.',
     legalLink: 'Lisensi, syarat, privasi & refund',
     faqTitle: 'Pertanyaan umum',
     faqs: [
@@ -181,7 +181,7 @@ const COPY = {
       },
       {
         q: 'Bagaimana cara membuka fiturnya?',
-        a: 'Beli di Gumroad dan kamu menerima licence key. Masuk dengan Google di sini, tempel key-nya di kotak redeem halaman ini, dan server kami memverifikasinya ke Gumroad lalu mengaktifkan tier yang dibeli di akunmu. Masuk dengan akun yang sama di perangkat lain dan tier-mu sudah aktif di sana.',
+        a: 'Masuk dengan Google di sini lalu checkout lewat Polar; tier-mu aktif otomatis di akunmu sesudah pembayaran. Jika kamu membeli di Gumroad, tempel licence key dari bukti pembelianmu di kotak redeem halaman ini. Masuk dengan akun yang sama di perangkat lain dan tier-mu sudah aktif di sana.',
       },
       {
         q: 'Bolehkah saya menjual planner buatan saya?',
@@ -189,7 +189,7 @@ const COPY = {
       },
       {
         q: 'Bagaimana kebijakan refund-nya?',
-        a: 'Jika aplikasi tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian untuk refund melalui Gumroad. Refund hanya menonaktifkan tier yang direfund. Detailnya ada di halaman legal.',
+        a: 'Jika aplikasi tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian untuk refund melalui checkout yang kamu pakai (Polar atau Gumroad). Refund hanya menonaktifkan tier yang direfund. Detailnya ada di halaman legal.',
       },
     ],
   },
@@ -305,6 +305,16 @@ export const PricingView: React.FC<PricingViewProps> = ({
           <Lock className="w-4 h-4" />
           {checkoutBusy ? '…' : label}
         </button>
+        {!owned && !demoMode && (
+          <a
+            href={gumroadConfig.urls[paidTier]}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`mt-3 text-center text-xs font-semibold hover:underline ${isPro ? 'text-[#5C5B57] dark:text-[#A1A09A]' : 'text-white/70'}`}
+          >
+            {locale === 'id' ? 'atau beli via Gumroad (licence key)' : 'or buy via Gumroad (licence key)'}
+          </a>
+        )}
       </div>
     );
   };

@@ -1,16 +1,63 @@
-# Payments — Gumroad licence keys (public route), Paddle kept wired
+# Payments — Polar checkout (primary), Gumroad licence keys (second route)
 
-Planora Studio sells **app access** worldwide in USD. The public purchase
-route is Gumroad: buyers pay on Gumroad, receive a licence key, sign in
-with Google in Planora, and redeem the key to activate their tier.
+Planora Studio sells **app access** worldwide in USD. The primary purchase
+route is Polar (merchant of record, account approved 2026-12-30): buyers
+sign in with Google, check out through a server-created Polar Checkout
+Session bound to their account, and the signed `order.paid` webhook
+activates their tier automatically. Gumroad licence-key redeem remains
+available as the second route (below). Paddle rejected the seller
+application on 2026-12-30 (final), so Paddle checkout is hidden from the
+public UI; its webhook code remains wired server-side (sandbox).
 
-Paddle rejected the seller application on 2026-12-30 (final), so Paddle
-checkout is hidden from the public UI. The Paddle webhook code remains
-wired server-side (`/api/paddle/webhook`, sandbox) in case that ever
-changes; Polar is being applied for in parallel as a future in-app
-merchant-of-record checkout.
+## Polar setup (dashboard + Vercel env, secrets never in chat/repo)
 
-## Products and prices (unchanged)
+1. Polar dashboard (organisation `arvi-studio`) → Catalog → Products:
+   confirm **Planora Studio Pro $14.99 one-time** and **Planora Studio
+   Reseller $29.99 one-time**; copy each product UUID.
+2. Settings → Access Tokens: create an organization access token with
+   `checkouts:write` scope.
+3. Settings → Webhooks: create endpoint
+   `https://planora-studio-blond.vercel.app/api/polar/webhook`, format
+   raw, events `order.paid` + `order.refunded` (API version 2026-10);
+   copy the `whsec_…` signing secret when shown (shown once).
+4. In Vercel (project planora-studio, Production + Preview) set:
+   `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET`, `POLAR_PRO_PRODUCT_ID`,
+   `POLAR_STUDIO_PRODUCT_ID` (optionally `POLAR_ORGANIZATION_ID`).
+   Redeploy, then check `GET /api/health` reports
+   `polarCheckoutConfigured: true` and `polarWebhookConfigured: true`.
+5. Verify without buying: sign in, click a buy button, confirm Polar
+   checkout opens with the correct product/price and prefilled email;
+   do not complete a real-money purchase for testing.
+
+Until those env vars exist, buy buttons fall back to Gumroad checkout
+with an explanatory message, so sales never hit a dead button.
+
+## How Polar access works
+
+1. Buyer signs in with Google, clicks Unlock Pro / Get Studio.
+2. Server (`POST /api/polar/checkout`) creates a Checkout Session via
+   `POST https://api.polar.sh/v1/checkouts/` with the tier's product,
+   `external_customer_id` = Supabase profile id, prefilled email/name,
+   metadata `planora_profile_id`/`planora_tier`, success URL
+   `/pricing?polar=success&checkout_id={CHECKOUT_ID}`. The browser is
+   redirected to Polar's hosted checkout; the access token never
+   reaches the browser.
+3. Polar posts `order.paid` to `/api/polar/webhook`. The server verifies
+   the Standard Webhooks signature over the raw body (both documented
+   key schemes), maps the purchased **product ID** to the tier (never
+   metadata claims), resolves the profile from metadata/external id
+   (email fallback for checkout-link purchases), and grants entitlement
+   in Supabase (`source='polar'`, transaction `polar:<order_id>`).
+   Unbound paid orders (no matching profile) grant nothing and are
+   acked 202 for manual support binding. Persistence failures return
+   503 so Polar retries; duplicate deliveries are idempotent.
+4. Full `order.refunded` revokes only that order's tier (another
+   completed purchase of the same tier, e.g. via Gumroad, keeps access
+   active). Partial refunds keep access.
+5. The success redirect is not proof of payment; the pricing page
+   re-reads `/api/me` while the webhook lands.
+
+## Gumroad products and prices (unchanged)
 
 - **Pro $14.99 one-time** — https://arifeko.gumroad.com/l/planora-pro
   (product ID `JPvmmzwy4NcIw7EpfybIvw==`). Personal/creator use, all 12
@@ -28,7 +75,7 @@ Product IDs are public identifiers, not secrets. They can be overridden
 with `GUMROAD_PRO_PRODUCT_ID` / `GUMROAD_STUDIO_PRODUCT_ID` if the
 products are ever recreated.
 
-## How access works
+## How Gumroad access works
 
 1. Buyer pays on Gumroad and receives a licence key (the Gumroad product
    must have licence-key generation enabled).
@@ -51,7 +98,7 @@ products are ever recreated.
    watermark; custom logo, custom background photo and white-label
    handle require Studio Reseller.
 
-## Refunds
+## Gumroad refunds
 
 - Redeeming a refunded/chargebacked/disputed key is rejected and revokes
   any access that key previously opened.

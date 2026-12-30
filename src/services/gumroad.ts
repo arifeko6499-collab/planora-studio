@@ -1,10 +1,10 @@
 import { AccountUser } from './account';
 
 /**
- * Gumroad is the public purchase route: buyers pay on Gumroad, receive a
+ * Gumroad is the second purchase route: buyers pay on Gumroad, receive a
  * licence key, sign in with Google here, and redeem the key to activate
- * their tier. Paddle checkout code remains in the repo but is hidden
- * from the public UI.
+ * their tier. Polar checkout (services/polar.ts) is primary. Paddle
+ * checkout code remains in the repo but is hidden from the public UI.
  */
 export type PaidTier = 'pro' | 'studio';
 

@@ -215,15 +215,112 @@ export async function supabaseReactivateGumroadEntitlement({ profileId, transact
   });
 }
 
-export async function supabaseRevokeByTransaction(transactionId) {
-  await rest(`entitlements?paddle_transaction_id=eq.${encodeURIComponent(transactionId)}`, {
-    method: 'PATCH',
-    body: { status: 'revoked', revoked_at: new Date().toISOString() },
+export async function supabaseGetProfileByEmail(email) {
+  if (!email) return null;
+  const normalized = String(email).trim().toLowerCase();
+  for (const candidate of [normalized, String(email).trim()]) {
+    const rows = await rest(
+      `profiles?email=eq.${encodeURIComponent(candidate)}&select=id,email,display_name,avatar_url,google_sub&limit=1`
+    );
+    if (rows?.[0]) return rows[0];
+  }
+  return null;
+}
+
+/**
+ * Record a verified Polar order and grant entitlement.
+ * Called only from the signature-verified Polar webhook handler.
+ * Same existing-columns convention as Gumroad: transaction id
+ * `polar:<order_id>`, event id `polar-event:<webhook-id>`,
+ * source='polar'. Only minimal order facts are stored, never billing
+ * address or payment details.
+ */
+export async function supabaseGrantFromPolar({ profileId, orderId, webhookId, amountUsd, tier, productId, buyerEmail, externalId }) {
+  const product = tier === 'studio' ? 'planora-studio-reseller' : 'planora-studio-pro';
+  const transactionId = `polar:${orderId}`;
+  await rest('purchases?on_conflict=paddle_transaction_id', {
+    method: 'POST',
+    prefer: 'resolution=merge-duplicates',
+    body: {
+      profile_id: profileId,
+      paddle_transaction_id: transactionId,
+      paddle_event_id: webhookId ? `polar-event:${webhookId}` : null,
+      amount_usd: amountUsd ?? null,
+      status: 'completed',
+      product,
+      tier,
+      paddle_price_id: productId ?? null,
+      raw_event: {
+        provider: 'polar',
+        polar_order_id: orderId,
+        polar_product_id: productId ?? null,
+        buyer_email: buyerEmail ?? null,
+        external_customer_id: externalId ?? null,
+      },
+    },
   });
+  await rest('entitlements?on_conflict=profile_id,product', {
+    method: 'POST',
+    prefer: 'resolution=merge-duplicates',
+    body: {
+      profile_id: profileId,
+      product,
+      tier,
+      status: 'active',
+      source: 'polar',
+      paddle_transaction_id: transactionId,
+      granted_at: new Date().toISOString(),
+      revoked_at: null,
+    },
+  });
+}
+
+function sourceForTransactionId(transactionId) {
+  if (String(transactionId).startsWith('polar:')) return 'polar';
+  if (String(transactionId).startsWith('gumroad:')) return 'gumroad';
+  return 'paddle';
+}
+
+export async function supabaseRevokeByTransaction(transactionId) {
+  // Entitlements are one row per profile+product, so refunding the most
+  // recent purchase must not remove access another completed purchase of
+  // the same tier (e.g. Gumroad + Polar) still covers.
+  const affected = await rest(
+    `entitlements?paddle_transaction_id=eq.${encodeURIComponent(transactionId)}&select=profile_id,product,tier`
+  );
   await rest(`purchases?paddle_transaction_id=eq.${encodeURIComponent(transactionId)}`, {
     method: 'PATCH',
     body: { status: 'refunded' },
   });
+  for (const row of affected ?? []) {
+    const others = await rest(
+      `purchases?profile_id=eq.${row.profile_id}&product=eq.${encodeURIComponent(row.product)}` +
+      `&status=eq.completed&paddle_transaction_id=neq.${encodeURIComponent(transactionId)}` +
+      `&select=paddle_transaction_id,tier&order=created_at.desc&limit=1`
+    );
+    if (others?.[0]?.paddle_transaction_id) {
+      await rest(
+        `entitlements?profile_id=eq.${row.profile_id}&product=eq.${encodeURIComponent(row.product)}`,
+        {
+          method: 'PATCH',
+          body: {
+            status: 'active',
+            source: sourceForTransactionId(others[0].paddle_transaction_id),
+            paddle_transaction_id: others[0].paddle_transaction_id,
+            revoked_at: null,
+          },
+        }
+      );
+    } else {
+      await rest(
+        `entitlements?profile_id=eq.${row.profile_id}&product=eq.${encodeURIComponent(row.product)}`,
+        {
+          method: 'PATCH',
+          body: { status: 'revoked', revoked_at: new Date().toISOString() },
+        }
+      );
+    }
+  }
 }
 
 export async function supabaseListDrafts(profileId) {

@@ -14,6 +14,16 @@ import {
   verifyGumroadLicenseAnyTier,
 } from './gumroadLicense.mjs';
 import {
+  POLAR_PRODUCTS,
+  createPolarCheckout,
+  entitlementActionForPolarEvent,
+  polarCheckoutConfigured,
+  polarConfig,
+  polarTransactionId,
+  polarWebhookConfigured,
+  verifyPolarSignature,
+} from './polar.mjs';
+import {
   supabaseConfigured,
   supabaseDeleteDraft,
   supabaseGetProfileByGoogleSub,
@@ -22,7 +32,9 @@ import {
   supabaseGetEntitlementInfo,
   supabaseGetTier,
   supabaseGrantFromGumroad,
+  supabaseGetProfileByEmail,
   supabaseGrantFromPaddle,
+  supabaseGrantFromPolar,
   supabaseReactivateGumroadEntitlement,
   supabaseListDrafts,
   supabaseRevokeByTransaction,
@@ -35,8 +47,9 @@ import {
  *
  * Buyers purchase ACCESS to the hosted app — no source code is delivered.
  * Accounts use Google sign-in; entitlement is stored server-side and only
- * granted after verified payment: Gumroad licence key (public route) or
- * the verified Paddle webhook (kept wired, hidden from public UI).
+ * granted after verified payment: Polar checkout + signed webhook
+ * (primary route), Gumroad licence key (second route), or the verified
+ * Paddle webhook (kept wired, hidden from public UI).
  *
  * Environment (secrets server-side only, never commit real values):
  *   PORT, PLANORA_DATA_DIR
@@ -49,6 +62,12 @@ import {
  *   PADDLE_PRICE_ID             legacy alias for the Pro price
  *   GUMROAD_PRO_PRODUCT_ID      optional override (public product ID)
  *   GUMROAD_STUDIO_PRODUCT_ID   optional override (public product ID)
+ *   POLAR_ACCESS_TOKEN          organization token, checkouts:write (secret)
+ *   POLAR_WEBHOOK_SECRET        whsec_… endpoint signing secret (secret)
+ *   POLAR_PRO_PRODUCT_ID        Polar Pro $14.99 product UUID
+ *   POLAR_STUDIO_PRODUCT_ID     Polar Studio $29.99 product UUID
+ *   POLAR_ORGANIZATION_ID       optional webhook organization guard
+ *   PLANORA_PUBLIC_URL          public origin for Polar success/return
  */
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -367,6 +386,10 @@ app.get('/api/health', (_req, res) => {
     supabaseConfigured,
     gumroadProConfigured: Boolean(GUMROAD_PRODUCTS.pro.productId),
     gumroadStudioConfigured: Boolean(GUMROAD_PRODUCTS.studio.productId),
+    polarCheckoutConfigured: polarCheckoutConfigured(),
+    polarWebhookConfigured: polarWebhookConfigured(),
+    polarProProductConfigured: Boolean(POLAR_PRODUCTS.pro.productId),
+    polarStudioProductConfigured: Boolean(POLAR_PRODUCTS.studio.productId),
     runtime: onVercel ? 'vercel' : 'local',
     supabaseRequired,
     demoMode: demoMode && !onVercel,
@@ -624,6 +647,149 @@ app.post('/api/gumroad/ping', express.urlencoded({ extended: false, limit: '64kb
     return res.json({ ok: true, revoked: verdict.reason });
   }
   return res.json({ ok: true, ignored: verdict.ok ? 'sale ping; redeem binds access' : verdict.reason });
+});
+
+// --- Polar checkout (primary purchase route) ---
+app.post('/api/polar/checkout', express.json({ limit: '16kb' }), async (req, res) => {
+  if (requireSupabaseOnVercel(res)) return;
+  const tier = req.body?.tier === 'pro' || req.body?.tier === 'studio' ? req.body.tier : null;
+  if (!tier) return res.status(400).json({ error: 'Choose Pro or Studio Reseller.' });
+  const user = await resolveUser(req).catch(() => null);
+  if (!user) {
+    return res.status(401).json({
+      error: 'Sign in with Google first, then check out so Polar access lands on your account.',
+      reason: 'sign_in_required',
+    });
+  }
+  if (!polarCheckoutConfigured()) {
+    return res.status(503).json({
+      error: 'Polar checkout is not configured yet. Gumroad checkout is available below.',
+      reason: 'polar_not_configured',
+    });
+  }
+  let profileId = user.supabaseProfileId;
+  if (supabaseConfigured && !profileId && user.id.startsWith('google:')) {
+    try {
+      profileId = (await supabaseGetProfileByGoogleSub(user.id.slice(7)))?.id ?? null;
+    } catch (err) {
+      console.error('Supabase profile lookup failed:', safeErrorSummary(err));
+    }
+  }
+  if (onVercel && !profileId) {
+    return res.status(503).json({ error: 'Account storage is unavailable. Sign in again and retry.' });
+  }
+  try {
+    const { url, checkoutId } = await createPolarCheckout({
+      tier,
+      profileId: profileId ?? user.id,
+      email: user.email,
+      name: user.name,
+    });
+    return res.json({ url, checkoutId, tier, provider: 'polar' });
+  } catch (err) {
+    console.error('Polar checkout creation failed:', safeErrorSummary(err));
+    const status = err.code === 'polar_not_configured' ? 503 : 502;
+    return res.status(status).json({
+      error: 'Polar checkout could not be started. Try again, or use Gumroad checkout below.',
+      reason: err.code ?? 'polar_checkout_failed',
+    });
+  }
+});
+
+/**
+ * Polar webhook. Signature-verified over the raw body before anything is
+ * trusted. order.paid grants the tier from the purchased product ID to
+ * the profile bound at checkout creation (metadata/external id, email
+ * fallback for checkout-link purchases). Full order.refunded revokes
+ * only that order's tier. Unknown/unhandled verified events are acked
+ * 202 so Polar does not retry them; persistence failures return 503 so
+ * Polar retries instead of the grant being lost.
+ */
+app.post('/api/polar/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
+  if (requireSupabaseOnVercel(res)) return;
+  if (!polarConfig.webhookSecret) {
+    return res.status(503).json({ error: 'Polar webhook is not configured.' });
+  }
+  const rawBody = req.body.toString('utf8');
+  const webhookId = req.get('webhook-id');
+  const verified = verifyPolarSignature(
+    rawBody,
+    { id: webhookId, timestamp: req.get('webhook-timestamp'), signature: req.get('webhook-signature') },
+    polarConfig.webhookSecret
+  );
+  if (!verified) return res.status(403).json({ error: 'Invalid signature.' });
+  let event;
+  try {
+    event = JSON.parse(rawBody);
+  } catch {
+    return res.status(400).json({ error: 'Invalid JSON.' });
+  }
+  if (
+    polarConfig.organizationId &&
+    event.organization_id &&
+    event.organization_id !== polarConfig.organizationId
+  ) {
+    return res.status(202).json({ ok: true, ignored: 'other organization' });
+  }
+  const store = loadStore();
+  const dedupeId = webhookId ? `polar:${webhookId}` : null;
+  if (dedupeId && store.processedEvents.includes(dedupeId)) {
+    return res.json({ ok: true, duplicate: true });
+  }
+  const result = entitlementActionForPolarEvent(event);
+  try {
+    if (result.action === 'grant') {
+      const transactionId = polarTransactionId(result.orderId);
+      let profile = null;
+      if (supabaseConfigured) {
+        if (result.profileId) profile = await supabaseGetProfileById(result.profileId).catch(() => null);
+        if (!profile && result.customerEmail) {
+          profile = await supabaseGetProfileByEmail(result.customerEmail).catch(() => null);
+        }
+        if (!profile) {
+          // Paid but unbound (buyer has not signed in with that email
+          // yet): ack so Polar stops retrying, grant nothing. Support
+          // can bind manually; checkout from Planora always binds.
+          console.error('Polar order.paid without matching profile; no grant.');
+          return res.status(202).json({ ok: true, ignored: 'no matching Planora profile' });
+        }
+        await supabaseGrantFromPolar({
+          profileId: profile.id,
+          orderId: result.orderId,
+          webhookId,
+          amountUsd: result.amountUsd,
+          tier: result.tier,
+          productId: result.productId,
+          buyerEmail: result.customerEmail,
+          externalId: result.externalId,
+        });
+      }
+      // Local/demo store mirror (profile id doubles as the local user id
+      // only when it matches; Supabase is authoritative on Vercel).
+      for (const localUser of Object.values(store.users)) {
+        if (
+          localUser.supabaseProfileId === profile?.id ||
+          localUser.id === result.profileId ||
+          (result.customerEmail && localUser.email === result.customerEmail)
+        ) {
+          grantUser(store, localUser.id, 'polar', transactionId, result.tier);
+        }
+      }
+    } else if (result.action === 'revoke') {
+      const transactionId = polarTransactionId(result.orderId);
+      revokeTransaction(store, transactionId);
+      if (supabaseConfigured) await supabaseRevokeByTransaction(transactionId);
+    }
+  } catch (err) {
+    console.error('Polar webhook handling failed:', safeErrorSummary(err));
+    if (onVercel) return res.status(503).json({ error: 'Account storage is unavailable.' });
+  }
+  if (dedupeId) store.processedEvents = [...store.processedEvents.slice(-999), dedupeId];
+  saveStore(store);
+  return res.status(result.action === 'ignore' ? 202 : 200).json({
+    ok: true,
+    ...(result.action === 'ignore' ? { ignored: result.reason } : { action: result.action }),
+  });
 });
 
 // --- Paddle webhook (kept wired; hidden from public UI) ---

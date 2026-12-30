@@ -34,10 +34,10 @@ const COPY = {
     priceKicker: 'Pricing',
     priceTitle: 'Pro $14.99 once. Studio Reseller $29.99 once.',
     priceBody:
-      'Start free with 3 modules. Unlock Pro ($14.99) for personal and creator use, or Studio Reseller ($29.99) for commercial rights and white-label branding. One payment on Gumroad; you receive a licence key, redeem it here while signed in with Google, and your tier activates on your account. No subscription, ever.',
+      'Start free with 3 modules. Unlock Pro ($14.99) for personal and creator use, or Studio Reseller ($29.99) for commercial rights and white-label branding. Sign in with Google and pay once through Polar checkout; your tier activates automatically on your account (Gumroad licence-key purchase also available). No subscription, ever.',
     guaranteeTitle: '14-day money-back guarantee',
     guaranteeBody:
-      'If Planora Studio does not work as described, contact us within 14 days of purchase and we will refund you through Gumroad. Files you already exported stay yours.',
+      'If Planora Studio does not work as described, contact us within 14 days of purchase and we will refund you through the checkout you used (Polar or Gumroad). Files you already exported stay yours.',
     faqTitle: 'Questions before you buy',
     faqs: [
       {
@@ -46,11 +46,11 @@ const COPY = {
       },
       {
         q: 'Is it really one-time?',
-        a: 'Yes. Pro is $14.99 once and Studio Reseller is $29.99 once through Gumroad. No subscription, no recurring charge, no per-export fees.',
+        a: 'Yes. Pro is $14.99 once and Studio Reseller is $29.99 once through Polar (Gumroad also available). No subscription, no recurring charge, no per-export fees.',
       },
       {
         q: 'How fast is access activated?',
-        a: 'Right after redeeming. Gumroad gives you a licence key at purchase; paste it on the pricing page while signed in with Google and our server verifies it with Gumroad and unlocks your tier.',
+        a: 'Automatically after Polar payment, on the Google account you signed in with. Gumroad buyers paste their licence key on the pricing page to activate.',
       },
       {
         q: 'Can I sell planners I create?',
@@ -62,7 +62,7 @@ const COPY = {
       },
     ],
     cta: 'See Pro $14.99 · Studio $29.99',
-    ctaNote: 'Secure checkout by Gumroad · Licence-key access · 14-day guarantee',
+    ctaNote: 'Secure checkout by Polar · Gumroad also available · 14-day guarantee',
   },
   id: {
     problemKicker: 'Masalahnya',
@@ -91,10 +91,10 @@ const COPY = {
     priceKicker: 'Harga',
     priceTitle: 'Pro $14.99 sekali bayar. Studio Reseller $29.99 sekali bayar.',
     priceBody:
-      'Mulai gratis dengan 3 modul. Buka Pro ($14.99) untuk pemakaian pribadi dan kreator, atau Studio Reseller ($29.99) untuk hak komersial dan branding white-label. Satu pembayaran di Gumroad; kamu menerima licence key, menukarkannya di sini sambil masuk Google, dan tier-mu aktif di akunmu. Tanpa langganan.',
+      'Mulai gratis dengan 3 modul. Buka Pro ($14.99) untuk pemakaian pribadi dan kreator, atau Studio Reseller ($29.99) untuk hak komersial dan branding white-label. Masuk dengan Google dan bayar sekali lewat checkout Polar; tier-mu aktif otomatis di akunmu (pembelian licence key via Gumroad juga tersedia). Tanpa langganan.',
     guaranteeTitle: 'Garansi 14 hari uang kembali',
     guaranteeBody:
-      'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi kami dalam 14 hari sejak pembelian dan kami refund lewat Gumroad. File yang sudah diekspor tetap milikmu.',
+      'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi kami dalam 14 hari sejak pembelian dan kami refund lewat checkout yang kamu pakai (Polar atau Gumroad). File yang sudah diekspor tetap milikmu.',
     faqTitle: 'Pertanyaan sebelum membeli',
     faqs: [
       {
@@ -103,11 +103,11 @@ const COPY = {
       },
       {
         q: 'Benar sekali bayar?',
-        a: 'Benar. Pro $14.99 sekali dan Studio Reseller $29.99 sekali lewat Gumroad. Tanpa langganan, tanpa tagihan berulang, tanpa biaya per ekspor.',
+        a: 'Benar. Pro $14.99 sekali dan Studio Reseller $29.99 sekali lewat Polar (Gumroad juga tersedia). Tanpa langganan, tanpa tagihan berulang, tanpa biaya per ekspor.',
       },
       {
         q: 'Seberapa cepat akses aktif?',
-        a: 'Langsung sesudah redeem. Gumroad memberi licence key saat pembelian; tempel di halaman harga sambil masuk Google dan server kami memverifikasinya ke Gumroad lalu membuka tier-mu.',
+        a: 'Otomatis sesudah pembayaran Polar, di akun Google yang kamu pakai masuk. Pembeli Gumroad menempel licence key di halaman harga untuk mengaktifkan.',
       },
       {
         q: 'Bolehkah menjual planner buatan saya?',
@@ -119,7 +119,7 @@ const COPY = {
       },
     ],
     cta: 'Lihat Pro $14.99 · Studio $29.99',
-    ctaNote: 'Checkout aman via Gumroad · Akses licence key · Garansi 14 hari',
+    ctaNote: 'Checkout aman via Polar · Gumroad juga tersedia · Garansi 14 hari',
   },
 } as const;
 

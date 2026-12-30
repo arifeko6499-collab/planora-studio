@@ -620,7 +620,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       tagline: 'Modular digital planner studio built for independent creators and sellers worldwide.',
       product: 'Product',
       markets: 'Markets',
-      marketNote: 'English & Bahasa Indonesia · Secure checkout by Gumroad',
+      marketNote: 'English & Bahasa Indonesia · Secure checkout by Polar',
       copyright: '© 2026 Planora Studio. All rights reserved.',
     },
     plannerContent: {
@@ -1051,7 +1051,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       tagline: 'Studio pembuat planner digital modular untuk kreator dan seller lokal maupun global.',
       product: 'Produk',
       markets: 'Pasar',
-      marketNote: 'Bahasa Indonesia & English · Checkout aman via Gumroad',
+      marketNote: 'Bahasa Indonesia & English · Checkout aman via Polar',
       copyright: '© 2026 Planora Studio. Hak cipta dilindungi.',
     },
     plannerContent: {

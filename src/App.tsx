@@ -10,6 +10,7 @@ import {
   signOut,
 } from './services/account';
 import { gumroadConfig } from './services/gumroad';
+import { PolarCheckoutError, startPolarCheckout } from './services/polar';
 import { demoMode } from './services/account';
 import {
   AppView,
@@ -202,6 +203,19 @@ export default function App() {
 
   useEffect(() => {
     fetchMe().then(setUser).catch(() => setUser(null));
+    // Polar success redirect: payment is proven by the webhook, not this
+    // URL, so just re-read the account a few times while it lands.
+    if (new URLSearchParams(window.location.search).get('polar') === 'success') {
+      setCheckoutMessage(
+        detectInitialLocale() === 'id'
+          ? 'Pembayaran Polar diterima. Tier-mu diaktifkan otomatis di akun Google ini — bila belum berubah, tunggu sebentar lalu muat ulang halaman.'
+          : 'Polar payment received. Your tier activates automatically on this Google account — if it has not changed yet, wait a moment and reload.'
+      );
+      const timers = [2000, 5000, 10000].map((ms) =>
+        window.setTimeout(() => fetchMe().then(setUser).catch(() => {}), ms)
+      );
+      return () => timers.forEach((t) => window.clearTimeout(t));
+    }
   }, []);
 
   useEffect(() => {
@@ -233,14 +247,49 @@ export default function App() {
       }
       return;
     }
-    // Gumroad is the public checkout. After paying, the buyer receives a
-    // licence key and redeems it on this page while signed in with Google.
-    window.open(gumroadConfig.urls[tier], '_blank', 'noopener,noreferrer');
-    setCheckoutMessage(
-      locale === 'id'
-        ? `Checkout ${tierName} dibuka di Gumroad. Sesudah membayar, tempel licence key dari bukti pembelian Gumroad di kotak redeem di atas (masuk Google dulu) untuk mengaktifkan ${tierName} di akunmu.`
-        : `${tierName} checkout opened on Gumroad. After paying, paste the licence key from your Gumroad receipt into the redeem box above (sign in with Google first) to activate ${tierName} on your account.`
-    );
+    if (!user) {
+      navigate('pricing');
+      setCheckoutMessage(
+        locale === 'id'
+          ? `Masuk dengan Google dulu di halaman harga, lalu checkout ${tierName} lewat Polar agar aksesnya langsung aktif di akunmu.`
+          : `Sign in with Google on the pricing page first, then check out ${tierName} with Polar so access activates on your account.`
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    // Polar is the primary checkout: server-created session bound to this
+    // Google account; the signed order.paid webhook activates the tier.
+    setCheckoutBusy(true);
+    try {
+      const url = await startPolarCheckout(tier);
+      setCheckoutMessage(
+        locale === 'id'
+          ? `Mengalihkan ke checkout Polar untuk ${tierName}. Sesudah membayar, ${tierName} aktif otomatis di akun Google-mu.`
+          : `Redirecting to Polar checkout for ${tierName}. After paying, ${tierName} activates automatically on your Google account.`
+      );
+      window.location.href = url;
+    } catch (err) {
+      const reason = err instanceof PolarCheckoutError ? err.reason : 'polar_checkout_failed';
+      if (reason === 'sign_in_required') {
+        navigate('pricing');
+        setCheckoutMessage(
+          locale === 'id'
+            ? 'Masuk dengan Google dulu, lalu coba checkout Polar lagi.'
+            : 'Sign in with Google first, then try Polar checkout again.'
+        );
+      } else {
+        // Polar unavailable/not configured yet: Gumroad stays a working
+        // second route instead of a dead buy button.
+        window.open(gumroadConfig.urls[tier], '_blank', 'noopener,noreferrer');
+        setCheckoutMessage(
+          locale === 'id'
+            ? `Checkout Polar belum bisa dimulai, jadi checkout ${tierName} dibuka di Gumroad. Sesudah membayar, tempel licence key dari bukti pembelian Gumroad di kotak redeem di halaman harga untuk mengaktifkan ${tierName}.`
+            : `Polar checkout could not be started, so ${tierName} checkout opened on Gumroad instead. After paying, paste the licence key from your Gumroad receipt into the redeem box on the pricing page to activate ${tierName}.`
+        );
+      }
+    } finally {
+      setCheckoutBusy(false);
+    }
   };
 
 
