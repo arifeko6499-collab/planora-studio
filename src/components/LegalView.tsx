@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Locale } from '../types/planner';
 
 const COPY = {
@@ -7,6 +7,7 @@ const COPY = {
     updated: 'Last updated: 29 December 2026 · Planora Studio by ARVI STUDIO',
     sections: [
       {
+        id: 'license',
         heading: '1. License',
         body: [
           'Pro ($14.99 one-time) unlocks all planner modules, watermark-free exports, the 12 built-in themes and brand colors for your personal and creator use. Pro does not include custom logo upload, custom background photos, commercial resale rights, or white-label branding.',
@@ -15,6 +16,7 @@ const COPY = {
         ],
       },
       {
+        id: 'terms',
         heading: '2. Terms of use',
         body: [
           'Planora Studio runs in your browser. Drafts and download history are stored locally on your device; clearing browser storage deletes them.',
@@ -23,6 +25,7 @@ const COPY = {
         ],
       },
       {
+        id: 'payments',
         heading: '3. Payments',
         body: [
           'Payments are processed by Paddle as merchant of record. Paddle handles checkout, applicable sales tax/VAT, invoices and payment receipts. ARVI STUDIO never sees or stores your card details.',
@@ -30,6 +33,7 @@ const COPY = {
         ],
       },
       {
+        id: 'privacy',
         heading: '4. Privacy',
         body: [
           'Planner designs, uploaded photos and logos are processed locally in your browser and are not uploaded to our server.',
@@ -38,6 +42,7 @@ const COPY = {
         ],
       },
       {
+        id: 'refunds',
         heading: '5. Refunds',
         body: [
           'If Planora Studio does not work as described, contact the seller within 14 days of purchase and we will arrange a refund through Paddle. Refunds are returned to the original payment method by Paddle.',
@@ -51,6 +56,7 @@ const COPY = {
     updated: 'Terakhir diperbarui: 29 Desember 2026 · Planora Studio oleh ARVI STUDIO',
     sections: [
       {
+        id: 'license',
         heading: '1. Lisensi',
         body: [
           'Pro ($14.99 sekali bayar) membuka semua modul planner, ekspor tanpa watermark, 12 tema bawaan, dan warna brand untuk pemakaian pribadi dan kreator. Pro tidak termasuk upload logo kustom, foto latar kustom, hak jual ulang komersial, atau branding white-label.',
@@ -59,6 +65,7 @@ const COPY = {
         ],
       },
       {
+        id: 'terms',
         heading: '2. Syarat penggunaan',
         body: [
           'Planora Studio berjalan di browser kamu. Draf dan riwayat unduhan tersimpan lokal di perangkatmu; menghapus penyimpanan browser akan menghapusnya.',
@@ -67,6 +74,7 @@ const COPY = {
         ],
       },
       {
+        id: 'payments',
         heading: '3. Pembayaran',
         body: [
           'Pembayaran diproses Paddle sebagai merchant of record. Paddle menangani checkout, pajak penjualan/VAT yang berlaku, invoice, dan bukti pembayaran. ARVI STUDIO tidak pernah melihat atau menyimpan data kartumu.',
@@ -74,6 +82,7 @@ const COPY = {
         ],
       },
       {
+        id: 'privacy',
         heading: '4. Privasi',
         body: [
           'Desain planner, foto, dan logo yang diunggah diproses lokal di browser kamu dan tidak diunggah ke server kami.',
@@ -82,6 +91,7 @@ const COPY = {
         ],
       },
       {
+        id: 'refunds',
         heading: '5. Refund',
         body: [
           'Jika Planora Studio tidak bekerja seperti yang dijelaskan, hubungi penjual dalam 14 hari sejak pembelian dan kami akan mengatur refund melalui Paddle. Refund dikembalikan Paddle ke metode pembayaran asal.',
@@ -92,16 +102,29 @@ const COPY = {
   },
 } as const;
 
-export const LegalView: React.FC<{ locale: Locale }> = ({ locale }) => {
+export type LegalSection = 'terms' | 'privacy' | 'refunds';
+
+const SECTION_TITLES: Record<Locale, Record<LegalSection, string>> = {
+  en: { terms: 'Terms of Service', privacy: 'Privacy Policy', refunds: 'Refund Policy' },
+  id: { terms: 'Syarat Layanan', privacy: 'Kebijakan Privasi', refunds: 'Kebijakan Refund' },
+};
+
+export const LegalView: React.FC<{ locale: Locale; section?: LegalSection }> = ({ locale, section }) => {
   const c = COPY[locale];
+  useEffect(() => {
+    if (!section) return;
+    const el = document.getElementById(section);
+    if (el) el.scrollIntoView({ block: 'start' });
+  }, [section]);
+  const title = section ? SECTION_TITLES[locale][section] : c.title;
   return (
     <div className="max-w-[820px] mx-auto px-4 sm:px-6 pt-12 pb-24">
       <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#141413] dark:text-[#F4F3EF]">
-        {c.title}
+        {title}
       </h1>
       <p className="mt-2 text-xs font-semibold text-[#5C5B57] dark:text-[#A1A09A]">{c.updated}</p>
       {c.sections.map((section) => (
-        <section key={section.heading} className="mt-10">
+        <section key={section.id} id={section.id} className="mt-10 scroll-mt-24">
           <h2 className="text-lg font-bold text-[#141413] dark:text-[#F4F3EF]">{section.heading}</h2>
           {section.body.map((paragraph) => (
             <p

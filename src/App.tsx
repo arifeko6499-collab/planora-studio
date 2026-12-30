@@ -26,10 +26,40 @@ import { LandingView } from './components/LandingView';
 import { StudioView } from './components/StudioView';
 import { PricingView } from './components/PricingView';
 import { ExportModal } from './components/ExportModal';
-import { LegalView } from './components/LegalView';
+import { LegalView, LegalSection } from './components/LegalView';
 import { PWAInstallPrompt } from './components/PWAInstallPrompt';
 
 const DARK_KEY = 'planora_dark_mode';
+
+type Route = { view: AppView; legalSection?: LegalSection };
+
+const PATH_ROUTES: Record<string, Route> = {
+  '/': { view: 'landing' },
+  '/studio': { view: 'studio' },
+  '/pricing': { view: 'pricing' },
+  '/legal': { view: 'legal' },
+  '/terms': { view: 'legal', legalSection: 'terms' },
+  '/privacy': { view: 'legal', legalSection: 'privacy' },
+  '/refunds': { view: 'legal', legalSection: 'refunds' },
+};
+
+function routeFromPath(pathname: string): Route {
+  return PATH_ROUTES[pathname.replace(/\/+$/, '') || '/'] ?? { view: 'landing' };
+}
+
+function pathForRoute(view: AppView, legalSection?: LegalSection): string {
+  if (view === 'landing') return '/';
+  if (view === 'legal') return legalSection ? `/${legalSection}` : '/legal';
+  return `/${view}`;
+}
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/pricing': 'Pricing — Planora Studio',
+  '/terms': 'Terms of Service — Planora Studio',
+  '/privacy': 'Privacy Policy — Planora Studio',
+  '/refunds': 'Refund Policy — Planora Studio',
+  '/legal': 'License, Terms, Privacy & Refunds — Planora Studio',
+};
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => detectInitialLocale());
@@ -44,7 +74,15 @@ export default function App() {
     return false;
   });
 
-  const [activeView, setActiveView] = useState<AppView>('landing');
+  const [route, setRoute] = useState<Route>(() =>
+    typeof window === 'undefined' ? { view: 'landing' } : routeFromPath(window.location.pathname)
+  );
+  const activeView = route.view;
+  const navigate = (view: AppView, legalSection?: LegalSection) => {
+    setRoute({ view, legalSection });
+    const path = pathForRoute(view, legalSection);
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+  };
   const [config, setConfig] = useState<PlannerConfig>(() => createDefaultConfig(detectInitialLocale()));
   const [user, setUser] = useState<AccountUser | null>(null);
   const [drafts, setDrafts] = useState<SavedDraft[]>(() => localLibrary.getDrafts());
@@ -114,14 +152,14 @@ export default function App() {
           : prev.selectedModules,
       }));
       if (!allowed) {
-        setActiveView('pricing');
+        navigate('pricing');
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
     } else if (themeId) {
       setConfig((prev) => ({ ...prev, themeId }));
     }
-    setActiveView('studio');
+    navigate('studio');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -151,7 +189,7 @@ export default function App() {
         ...(draft.config.brandLogo || {}),
       },
     });
-    setActiveView('studio');
+    navigate('studio');
   };
 
   const handleDeleteDraft = (id: string) => {
@@ -165,6 +203,18 @@ export default function App() {
   useEffect(() => {
     fetchMe().then(setUser).catch(() => setUser(null));
   }, []);
+
+  useEffect(() => {
+    const onPopState = () => setRoute(routeFromPath(window.location.pathname));
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.title =
+      ROUTE_TITLES[pathForRoute(route.view, route.legalSection)] ??
+      'Planora Studio — Bilingual Digital Planner Generator (PDF & Word)';
+  }, [route]);
 
   const handleBuy = async (tier: 'pro' | 'studio') => {
     const tierName = tier === 'studio' ? 'Studio Reseller' : 'Pro';
@@ -187,7 +237,7 @@ export default function App() {
               ? `Mode demo: ${tierName} terbuka untuk akun demo. Tidak ada pembayaran yang diambil.`
               : `Demo mode: ${tierName} is unlocked for the demo account. No payment was taken.`
           );
-          setActiveView('studio');
+          navigate('studio');
         } catch {
           setCheckoutMessage(locale === 'id' ? 'Unlock demo gagal.' : 'Demo unlock failed.');
         }
@@ -211,7 +261,7 @@ export default function App() {
               ? `${tierName} aktif di akun Google-mu. Selamat membuat planner!`
               : `${tierName} is active on your Google account. Happy planning!`
           );
-          setActiveView('studio');
+          navigate('studio');
         } else {
           setCheckoutMessage(
             locale === 'id'
@@ -249,7 +299,7 @@ export default function App() {
           onToggleDark={() => setIsDark((d) => !d)}
           activeView={activeView}
           onNavigate={(v) => {
-            setActiveView(v);
+            navigate(v);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
           entitled={entitled}
@@ -261,12 +311,12 @@ export default function App() {
           history={history}
           onLoadDraft={handleLoadDraft}
           onDeleteDraft={handleDeleteDraft}
-          onOpenUpgrade={() => setActiveView('pricing')}
+          onOpenUpgrade={() => navigate('pricing')}
         />
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeView}
+            key={`${activeView}-${route.legalSection ?? ''}`}
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
@@ -278,11 +328,11 @@ export default function App() {
                 locale={locale}
                 onStartBuilding={handleStartBuilding}
                 onViewPricing={() => {
-                  setActiveView('pricing');
+                  navigate('pricing');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
                 onOpenLegal={() => {
-                  setActiveView('legal');
+                  navigate('legal', 'terms');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
               />
@@ -295,8 +345,8 @@ export default function App() {
                 pages={pages}
                 onChangeConfig={setConfig}
                 userPlan={currentPlan}
-                onRequestUpgrade={() => setActiveView('pricing')}
-                onRequestStudioUpgrade={() => setActiveView('pricing')}
+                onRequestUpgrade={() => navigate('pricing')}
+                onRequestStudioUpgrade={() => navigate('pricing')}
                 onSaveDraft={handleSaveDraft}
                 onOpenExport={() => setExportModalOpen(true)}
               />
@@ -311,12 +361,12 @@ export default function App() {
                 checkoutBusy={checkoutBusy}
                 checkoutMessage={checkoutMessage}
                 onBuy={handleBuy}
-                onOpenStudio={() => setActiveView('studio')}
-                onOpenLegal={() => setActiveView('legal')}
+                onOpenStudio={() => navigate('studio')}
+                onOpenLegal={() => navigate('legal', 'terms')}
               />
             )}
 
-            {activeView === 'legal' && <LegalView locale={locale} />}
+            {activeView === 'legal' && <LegalView locale={locale} section={route.legalSection} />}
           </motion.div>
         </AnimatePresence>
 
