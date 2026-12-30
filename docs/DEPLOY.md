@@ -20,7 +20,7 @@ In the existing Vercel project **planora-studio-blond**
 2. Set **Production Branch** to `siap-jual` (not `main`).
 3. Framework preset: **Vite**. Build command: `npm run build`
    (runs `vite build` plus the server export bundle). Install command:
-   `npm ci`. Output directory: `dist`. Node.js version: **20.x**
+   `npm ci`. Output directory: `dist`. Node.js version: **26.x**
    (also pinned in `package.json` `engines`).
 4. Root directory: repository root (leave `./`).
 

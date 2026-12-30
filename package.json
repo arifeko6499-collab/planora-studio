@@ -47,6 +47,6 @@
   },
   "description": "Bilingual digital planner generator: design printable planners and export PDF + editable Word (.docx). Pro $14.99 / Studio Reseller $29.99 one-time access via Paddle.",
   "engines": {
-    "node": "20.x"
+    "node": "26.x"
   }
 }
