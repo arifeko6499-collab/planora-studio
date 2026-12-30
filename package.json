@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
+    "prebuild": "node scripts/decode-icons.mjs",
     "build": "vite build && node scripts/build-server-export.mjs",
     "preview": "vite preview",
     "start": "node --import tsx server/index.mjs",

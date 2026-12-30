@@ -8,3 +8,6 @@ coverage/
 !.env.example
 data/
 .env.local
+
+# PWA icon PNGs are decoded from assets/icons/*.png.b64 during prebuild
+public/*.png

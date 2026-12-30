@@ -18,7 +18,7 @@ export default defineConfig(() => {
           name: 'Planora Studio',
           short_name: 'Planora',
           description: 'All-in-one bilingual digital planner generator for printable PDF and editable Word (.docx) planners.',
-          theme_color: '#5B5FEF',
+          theme_color: '#00282F',
           background_color: '#F8F7F4',
           display: 'standalone',
           start_url: '/',
